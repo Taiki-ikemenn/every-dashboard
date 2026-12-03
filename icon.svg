@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="毎日ダッシュボード">
+  <defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9c6a42"/>
+      <stop offset="0.55" stop-color="#8a5a3b"/>
+      <stop offset="1" stop-color="#6f452a"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffdf6"/>
+      <stop offset="1" stop-color="#f7ecd9"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 木目の土台（角丸スクエア） -->
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#wood)"/>
+  <path d="M40 150c90-26 150 22 240 4s140-16 196 6" fill="none" stroke="#7c4f2f" stroke-width="10" stroke-linecap="round" opacity="0.45"/>
+  <path d="M36 372c96-22 158 20 246 2s138-14 194 8" fill="none" stroke="#7c4f2f" stroke-width="10" stroke-linecap="round" opacity="0.4"/>
+  <path d="M40 440c80-18 150 16 236 2" fill="none" stroke="#a9744a" stroke-width="8" stroke-linecap="round" opacity="0.5"/>
+
+  <!-- カレンダー -->
+  <rect x="96" y="118" width="320" height="300" rx="34" fill="url(#paper)"/>
+  <path d="M96 152a34 34 0 0 1 34-34h252a34 34 0 0 1 34 34v52H96z" fill="#7d8c6f"/>
+  <rect x="150" y="86" width="30" height="66" rx="15" fill="#f3e3cb"/>
+  <rect x="332" y="86" width="30" height="66" rx="15" fill="#f3e3cb"/>
+
+  <!-- 時計 -->
+  <circle cx="256" cy="300" r="82" fill="#fffdf6"/>
+  <circle cx="256" cy="300" r="82" fill="none" stroke="#8a5a3b" stroke-width="13"/>
+  <circle cx="256" cy="300" r="10" fill="#6f452a"/>
+  <path d="M256 300 L256 244" stroke="#6f452a" stroke-width="13" stroke-linecap="round"/>
+  <path d="M256 300 L298 322" stroke="#8a5a3b" stroke-width="13" stroke-linecap="round"/>
+  <circle cx="256" cy="234" r="6" fill="#8a5a3b"/>
+  <circle cx="256" cy="366" r="6" fill="#8a5a3b"/>
+  <circle cx="190" cy="300" r="6" fill="#8a5a3b"/>
+  <circle cx="322" cy="300" r="6" fill="#8a5a3b"/>
+</svg>
