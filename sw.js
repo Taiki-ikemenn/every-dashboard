@@ -1,12 +1,15 @@
 "use strict";
 
 /* 毎日ダッシュボード Service Worker */
-var CACHE_NAME = "every-dashboard-v2";
+var CACHE_NAME = "every-dashboard-v3";
 var APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./icon.svg"
+  "./icon.svg",
+  "./icon-180.png",
+  "./icon-192.png",
+  "./icon-512.png"
 ];
 
 self.addEventListener("install", function (event) {
