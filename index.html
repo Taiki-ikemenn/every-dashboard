@@ -660,8 +660,13 @@
   .trash-cal-cell.today { background: var(--accent-soft); border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
   .trash-cal-cell.selected { outline: 3px solid var(--secondary); outline-offset: -3px; }
   .trash-cal-icons { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1px 2px; font-size: 1.3rem; line-height: 1.3; }
-  .trash-cal-chip { font-size: .68rem; font-weight: 800; background: var(--secondary-soft); color: var(--accent-dark); border-radius: 6px; padding: 2px 4px; line-height: 1.35; }
   .trash-cal-more { font-size: .78rem; font-weight: 800; color: var(--muted); }
+  /* ゴミの種類アイコン（線画SVG。currentColorでテーマ色に追随する） */
+  .trash-ic { display: inline-flex; flex: 0 0 auto; width: 1.3em; height: 1.3em; vertical-align: -0.28em; }
+  .trash-ic svg { display: block; width: 100%; height: 100%; }
+  .trash-cal-icons .trash-ic { vertical-align: 0; }
+  .trash-week-list .tw-item { display: inline-flex; align-items: center; gap: 3px; }
+  .trash-rule-toggle .trash-ic { width: 22px; height: 22px; vertical-align: 0; }
   .trash-cal-detail { margin-top: 12px; font-size: 1.08rem; font-weight: 800; line-height: 1.6; overflow-wrap: anywhere; }
 
   /* ---------- 鏡 ---------- */
@@ -907,6 +912,10 @@
   }
   .line-talk-row { cursor: pointer; }
   .line-talk-row:active { background: rgba(0, 0, 0, .05); }
+  /* LINE 既読：既読の行は少し落ち着いた見た目にします（未読は今のまま強調） */
+  .line-list > li.line-read { opacity: .58; }
+  .line-list > li.line-read .line-row-name,
+  .line-list > li.line-read .item-title { font-weight: 600; }
   .line-talk-head { display: flex; align-items: center; gap: 10px; margin-top: 6px; flex: 0 0 auto; }
   #lineTalkAvatar { display: contents; }
   .line-talk-head .line-avatar { width: 38px; height: 38px; font-size: 1.1rem; }
@@ -2067,7 +2076,7 @@
 <div class="card">
       <h2>このアプリについて</h2>
       <p class="note">アプリ名：毎日ダッシュボード</p>
-      <p class="note" style="margin-top:6px">バージョン <span id="appVersion">v.1.10.5</span></p>
+      <p class="note" style="margin-top:6px">バージョン <span id="appVersion">v.1.10.7</span></p>
       <p class="note" style="margin-top:6px">メニューは、画面のどこでも下から上にスライドすると出ます。</p>
     </div>
 <div class="card">
@@ -2160,8 +2169,8 @@ var TYPE_LABEL = { normal: "通常日課", a: "A日課", off: "お休み" };
 var WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 
 /* ================= 保存 ================= */
-var LS = { settings: "ed_settings", events: "ed_events", reminders: "ed_reminders", schedule: "ed_schedule_by_date", checklistCustom: "ed_checklist_custom", checklistState: "ed_checklist_state", checklistHidden: "ed_checklist_hidden", memo: "ed_memo", trash: "ed_trash", bosaiMemo: "ed_bosai_memo", recipePick: "ed_recipe_pick" };
-var APP_VERSION = "v.1.10.5";   /* バージョン（設定タブに表示します） */
+var LS = { settings: "ed_settings", events: "ed_events", reminders: "ed_reminders", schedule: "ed_schedule_by_date", checklistCustom: "ed_checklist_custom", checklistState: "ed_checklist_state", checklistHidden: "ed_checklist_hidden", memo: "ed_memo", trash: "ed_trash", bosaiMemo: "ed_bosai_memo", recipePick: "ed_recipe_pick", lineRead: "ed_line_read" };
+var APP_VERSION = "v.1.10.7";   /* バージョン（設定タブに表示します） */
 var TAB_DEFS = [
   { id: "home", label: "ホーム", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 11l9-8 9 8'/><path d='M5 10v10h14V10'/></svg>" },
   { id: "school", label: "学校", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20V8l8-5 8 5v12'/><path d='M2 20h20'/><path d='M10 20v-5h4v5'/></svg>" },
@@ -3948,7 +3957,7 @@ function renderTrashWeek() {
     if (names.length) any = true;
     var li = document.createElement("li");
     var dayLabel = (d.getMonth() + 1) + "/" + d.getDate() + "（" + WEEKDAYS[d.getDay()] + "）" + (i === 0 ? " 今日" : (i === 1 ? " 明日" : ""));
-    li.innerHTML = "<span class='tw-day'>" + dayLabel + "</span><span class='tw-items'>" + (names.length ? esc(names.join("、")) : "なし") + "</span>";
+    li.innerHTML = "<span class='tw-day'>" + dayLabel + "</span><span class='tw-items'>" + (names.length ? names.map(function (n) { return "<span class='tw-item'>" + trashIcon(n) + esc(n) + "</span>"; }).join("、") : "なし") + "</span>";
     list.appendChild(li);
   }
   $("trashWeekEmpty").style.display = any ? "none" : "block";
@@ -3961,29 +3970,52 @@ function renderTrash() {
 }
 
 /* ---------- ゴミカレンダー（月表示） ---------- */
-/* アイコンの対応表（種類名に含まれる言葉 → 絵文字）。上から順に判定する */
+/* ゴミの種類アイコン（絵文字ではなく線画SVG。他のタブのアイコンと同じ
+   viewBox 24・stroke currentColor・線幅2 の描き方にそろえる） */
+function trashSvgIcon(paths) {
+  return "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>" + paths + "</svg>";
+}
+var TRASH_ICON_SVGS = {
+  flame: trashSvgIcon("<path d='M12 3c.8 3.2-1.8 4.6-2.9 6.2C8 10.8 7.6 12.4 8.2 14A4.6 4.6 0 0 0 12.6 21a4.8 4.8 0 0 0 4.6-5.2c0-2-1.2-3.4-2.2-4.8-.4 1-1 1.7-1.9 2.1.5-3.4.2-7-1.1-10.1z'/>"),
+  nonburn: trashSvgIcon("<g transform='translate(2.4,2.4) scale(0.8)'><path d='M12 3c.8 3.2-1.8 4.6-2.9 6.2C8 10.8 7.6 12.4 8.2 14A4.6 4.6 0 0 0 12.6 21a4.8 4.8 0 0 0 4.6-5.2c0-2-1.2-3.4-2.2-4.8-.4 1-1 1.7-1.9 2.1.5-3.4.2-7-1.1-10.1z'/></g><path d='M4.5 4.5l15 15'/>"),
+  can: trashSvgIcon("<ellipse cx='12' cy='5' rx='5' ry='1.7'/><path d='M7 5v13.5c0 1 2.2 1.7 5 1.7s5-.7 5-1.7V5'/><path d='M7 12c0 1 2.2 1.7 5 1.7s5-.7 5-1.7'/>"),
+  bottle: trashSvgIcon("<path d='M10.2 3h3.6'/><path d='M10.6 3v4.9c0 .9-.4 1.5-1 2.1-.9.9-1.6 1.9-1.6 3.6v5.9A1.5 1.5 0 0 0 9.5 21h5a1.5 1.5 0 0 0 1.5-1.5v-5.9c0-1.7-.7-2.7-1.6-3.6-.6-.6-1-1.2-1-2.1V3'/><path d='M8 14.5h8'/>"),
+  petbottle: trashSvgIcon("<rect x='10' y='2.5' width='4' height='2.4' rx='.7'/><path d='M10.6 4.9c0 1.9-.7 2.7-1.5 3.5-.7.8-1.1 1.5-1.1 2.8v7.3a2.5 2.5 0 0 0 2.5 2.5h3a2.5 2.5 0 0 0 2.5-2.5v-7.3c0-1.3-.4-2-1.1-2.8-.8-.8-1.5-1.6-1.5-3.5'/><path d='M8 12.5c1.3 1 2.7 1 4 0s2.7-1 4 0'/><path d='M8 16.5c1.3 1 2.7 1 4 0s2.7-1 4 0'/>"),
+  paper: trashSvgIcon("<path d='M4 5h13v13.5A1.5 1.5 0 0 1 15.5 20H6a2 2 0 0 1-2-2z'/><path d='M17 9h2.2A1.8 1.8 0 0 1 21 10.8V17a3 3 0 0 1-3 3'/><path d='M7.5 9h6M7.5 12.5h6M7.5 16h4'/>"),
+  cloth: trashSvgIcon("<path d='M8.6 4.2L4 7.3l2.1 3L8 8.9V20h8V8.9l1.9 1.4 2.1-3L15.4 4.2a3.4 3.4 0 0 1-6.8 0z'/>"),
+  recycle: trashSvgIcon("<path d='M20.5 12a8.5 8.5 0 1 1-2.5-6.1'/><path d='M20.8 3.2v5h-5'/>"),
+  bulky: trashSvgIcon("<path d='M6 11V7.5A3.5 3.5 0 0 1 9.5 4h5A3.5 3.5 0 0 1 18 7.5V11'/><path d='M4 13a2 2 0 0 1 4 0v1h8v-1a2 2 0 0 1 4 0v3.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z'/><path d='M6.5 18.5V20M17.5 18.5V20'/>"),
+  hazard: trashSvgIcon("<path d='M12 3.8L2.8 19.5h18.4z'/><path d='M12 9.8v4.6'/><circle cx='12' cy='17' r='.5' fill='currentColor' stroke='none'/>"),
+  box: trashSvgIcon("<path d='M3.5 7.5L12 3.5l8.5 4v9L12 20.5l-8.5-4z'/><path d='M3.5 7.5L12 11.5l8.5-4'/><path d='M12 11.5v9'/>"),
+  other: trashSvgIcon("<path d='M4 7h16'/><path d='M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2'/><path d='M6.5 7l1 12a2 2 0 0 0 2 1.8h5a2 2 0 0 0 2-1.8l1-12'/><path d='M10.2 11v5.5M13.8 11v5.5'/>")
+};
+/* アイコンの対応表（種類名に含まれる言葉 → アイコンのキー）。上から順に判定する */
 var TRASH_ICON_MATCHES = [
-  ["燃えない", "🚫"],
-  ["燃える", "🔥"],
-  ["段ボール", "📦"],
-  ["有害", "⚠️"],
-  ["危険", "⚠️"],
-  ["粗大", "🛋️"],
-  ["ペット", "🧴"],
-  ["古紙", "📰"],
-  ["古布", "📰"],
-  ["紙", "📰"],
-  ["プラ", "♻️"],
-  ["ビン", "🍾"],
-  ["びん", "🍾"],
-  ["缶", "🥫"],
-  ["かん", "🥫"]
+  ["燃えない", "nonburn"],
+  ["燃える", "flame"],
+  ["段ボール", "box"],
+  ["有害", "hazard"],
+  ["危険", "hazard"],
+  ["粗大", "bulky"],
+  ["ペット", "petbottle"],
+  ["古紙", "paper"],
+  ["古布", "cloth"],
+  ["紙", "paper"],
+  ["プラ", "recycle"],
+  ["ビン", "bottle"],
+  ["びん", "bottle"],
+  ["缶", "can"],
+  ["かん", "can"]
 ];
 function trashIconFor(name) {
   for (var i = 0; i < TRASH_ICON_MATCHES.length; i++) {
     if (name.indexOf(TRASH_ICON_MATCHES[i][0]) !== -1) return TRASH_ICON_MATCHES[i][1];
   }
-  return null;  /* 対応がない種類は名前のチップで出す */
+  return "other";  /* 対応がない種類（カスタム種類など）は汎用アイコン */
+}
+/* 種類名 → アイコンのHTML（カレンダー・今日のゴミ・設定で共通に使う） */
+function trashIcon(name) {
+  return "<span class='trash-ic' aria-hidden='true'>" + TRASH_ICON_SVGS[trashIconFor(name)] + "</span>";
 }
 var trashCalCursor = (function () { var n = new Date(); return { y: n.getFullYear(), m: n.getMonth() }; })();
 var trashCalSelected = (function () { var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); })();
@@ -4029,9 +4061,7 @@ function renderTrashCalendar() {
       var show = names.length > 3 ? names.slice(0, 2) : names;
       show.forEach(function (name) {
         var s = document.createElement("span");
-        var ic = trashIconFor(name);
-        if (ic) { s.textContent = ic; }
-        else { s.className = "trash-cal-chip"; s.textContent = name.slice(0, 2); }
+        s.innerHTML = trashIcon(name);
         icons.appendChild(s);
       });
       if (names.length > show.length) {
@@ -4126,6 +4156,10 @@ function renderTrashRules() {
     toggle.type = "button";
     toggle.className = "trash-rule-toggle";
     toggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    var iconEl = document.createElement("span");
+    iconEl.className = "trash-ic";
+    iconEl.setAttribute("aria-hidden", "true");
+    iconEl.innerHTML = TRASH_ICON_SVGS[trashIconFor(name)];
     var title = document.createElement("span");
     title.className = "trash-rule-name";
     title.textContent = name;
@@ -4136,6 +4170,7 @@ function renderTrashRules() {
     chev.className = "trash-rule-chev";
     chev.setAttribute("aria-hidden", "true");
     chev.textContent = "▼";
+    toggle.appendChild(iconEl);
     toggle.appendChild(title);
     toggle.appendChild(summary);
     toggle.appendChild(chev);
@@ -5279,7 +5314,33 @@ var FIREBASE_CONFIG = {
   messagingSenderId: "579819210756",
   appId: "1:579819210756:web:7eba19a9d4c2ac7697cd51"
 };
-var lineState = { started: false, loading: false, silentLoad: false, loadFailed: false, authChecked: false, count: null, mod: null, auth: null, db: null, user: null, unsub: null, subscribedCode: null, lastDocs: [], deletingAll: false, page: 0, pageKey: "", view: "list", talkName: null, talkPage: 0, talkKey: "" };
+var lineState = { started: false, loading: false, silentLoad: false, loadFailed: false, authChecked: false, count: null, mod: null, auth: null, db: null, user: null, unsub: null, subscribedCode: null, lastDocs: [], page: 0, pageKey: "", view: "list", talkName: null, talkPage: 0, talkKey: "" };
+
+/* 既読にしたメッセージのIDです。この端末の localStorage だけに保存して、
+   Firestore には何も書きません。「既読」は通知・バッジを消すだけで、メッセージは消えません */
+var lineReadIds = loadJSON(LS.lineRead, []);
+if (!Array.isArray(lineReadIds)) lineReadIds = [];
+function lineIsRead(id) { return lineReadIds.indexOf(id) >= 0; }
+function lineUnreadCount(docs) {
+  var n = 0;
+  docs.forEach(function (d) { if (!lineIsRead(d.id)) n++; });
+  return n;
+}
+function lineMarkRead(ids) {
+  var changed = false;
+  ids.forEach(function (id) {
+    if (id && !lineIsRead(id)) { lineReadIds.push(id); changed = true; }
+  });
+  if (changed) saveJSON(LS.lineRead, lineReadIds);
+  return changed;
+}
+/* 既読の記録は、今あるメッセージのIDだけに絞ります（消えたメッセージのIDを残さないため） */
+function linePruneReadIds(docs) {
+  var alive = {};
+  docs.forEach(function (d) { alive[d.id] = true; });
+  var next = lineReadIds.filter(function (id) { return !!alive[id]; });
+  if (next.length !== lineReadIds.length) { lineReadIds = next; saveJSON(LS.lineRead, lineReadIds); }
+}
 
 function lineSetStatus(msg) { var el = $("lineStatus"); if (el) el.textContent = msg || ""; }
 function lineSetAuthMsg(msg) { var el = $("lineAuthMsg"); if (el) el.textContent = msg || ""; }
@@ -5487,6 +5548,7 @@ function lineChatNameOf(data) {
 function lineMsgLi(doc, code, showChat) {
   var data = doc.data || {};
   var li = document.createElement("li");
+  if (lineIsRead(doc.id)) li.className = "line-read";
   var main = document.createElement("div");
   main.className = "item-main";
   if (showChat) {
@@ -5515,6 +5577,7 @@ function lineFlatLi(doc, code) {
   var data = doc.data || {};
   var name = lineChatNameOf(data);
   var li = document.createElement("li");
+  if (lineIsRead(doc.id)) li.className = "line-read";
   li.appendChild(lineAvatarEl(name));
   var main = document.createElement("div");
   main.className = "line-row-main";
@@ -5552,6 +5615,10 @@ function lineTalkRow(g) {
   li.className = "line-talk-row";
   li.setAttribute("role", "button");
   li.tabIndex = 0;
+  /* バッジは未読の件数です。未読がなければ行全体を落ち着いた見た目にします */
+  var unread = 0;
+  g.docs.forEach(function (d) { if (!lineIsRead(d.id)) unread++; });
+  if (unread === 0) li.classList.add("line-read");
   li.appendChild(lineAvatarEl(g.name));
   var main = document.createElement("div");
   main.className = "line-row-main";
@@ -5576,9 +5643,12 @@ function lineTalkRow(g) {
   li.appendChild(main);
   var badge = document.createElement("span");
   badge.className = "line-badge";
-  badge.textContent = String(g.docs.length);
+  badge.textContent = String(unread);
+  badge.style.display = unread > 0 ? "" : "none";
   li.appendChild(badge);
   function open() {
+    /* トークを開いたら、そのトークのメッセージは既読にします（バッジが消えます。メッセージ自体は残ります） */
+    lineMarkRead(g.docs.map(function (d) { return d.id; }));
     lineState.view = "talk";
     lineState.talkName = g.name;
     lineState.talkPage = 0;
@@ -5613,18 +5683,22 @@ var LINE_PAGE_SIZE = 8;
 
 function renderLineMsgs(docs, errMsg) {
   if (!$("lineList")) return;
-  $("lineCount").textContent = docs.length ? docs.length + "件" : "";
+  /* 実際に届いている一覧が来たら、既読の記録を今あるIDだけに絞ります */
+  if (!errMsg && lineState.subscribedCode) linePruneReadIds(docs);
+  /* 件数はすべて「未読」の件数でそろえます（ホーム・メニュー・バッジも同じ数を使います） */
+  var unread = lineUnreadCount(docs);
+  $("lineCount").textContent = docs.length ? "未読 " + unread + "件" : "";
   $("lineEmpty").style.display = docs.length ? "none" : "";
   $("lineListMsg").textContent = errMsg || "";
-  /* ホームとメニューも、LINEタブと同じこの件数を使います。読み込みエラーのときは件数を確定しません */
-  lineState.count = errMsg ? null : docs.length;
-  /* まとめて既読ボタン：表示中のメッセージがあるときだけ出します（トークの中身を開いていても対象は全件のまま） */
+  /* ホームとメニューも、LINEタブと同じこの未読件数を使います。読み込みエラーのときは件数を確定しません */
+  lineState.count = errMsg ? null : unread;
   lineState.lastDocs = docs;
+  /* まとめて既読ボタン：未読が1件でもあるときだけ出します。押してもメッセージは消えません */
   var readAllBtn = $("lineReadAllBtn");
   if (readAllBtn) {
-    readAllBtn.style.display = docs.length ? "" : "none";
-    readAllBtn.disabled = !!lineState.deletingAll;
-    readAllBtn.textContent = lineState.deletingAll ? "消しています…" : "まとめて既読にする";
+    readAllBtn.style.display = unread > 0 ? "" : "none";
+    readAllBtn.disabled = false;
+    readAllBtn.textContent = "まとめて既読にする";
   }
   var code = normalizeLineCode(settings.lineCode);
   syncLineViewSeg();
@@ -5811,39 +5885,12 @@ $("homeLineCard").addEventListener("keydown", function (e) {
   }
 });
 $("lineReadAllBtn").addEventListener("click", function () {
-  if (!lineState.started || !lineState.db || lineState.deletingAll) return;
   var docs = lineState.lastDocs || [];
   if (!docs.length) return;
-  var code = normalizeLineCode(settings.lineCode);
-  if (!code) return;
-  if (!window.confirm(docs.length + "件ぜんぶ既読にして消す？（ボードから消えるだけで、LINEアプリのトークは消えません）")) return;
-  var fs = lineState.mod.fs;
-  var btn = $("lineReadAllBtn");
-  lineState.deletingAll = true;
-  if (btn) { btn.disabled = true; btn.textContent = "消しています…"; }
-  $("lineListMsg").textContent = "";
-  function done() {
-    lineState.deletingAll = false;
-    var b = $("lineReadAllBtn");
-    if (b) { b.disabled = false; b.textContent = "まとめて既読にする"; }
-  }
-  function fail(err) {
-    done();
-    if (err && err.code === "permission-denied") {
-      $("lineListMsg").textContent = "消せませんでした。ログイン中のアカウントが、nicehome+と同じか確認してね";
-    } else {
-      $("lineListMsg").textContent = "消せませんでした。しばらくしてから、もう一度押してね";
-    }
-  }
-  if (typeof fs.writeBatch === "function") {
-    var batch = fs.writeBatch(lineState.db);
-    docs.forEach(function (d) { batch.delete(fs.doc(lineState.db, "lineRelay", code, "msgs", d.id)); });
-    batch.commit().then(done, fail);
-  } else {
-    Promise.all(docs.map(function (d) {
-      return fs.deleteDoc(fs.doc(lineState.db, "lineRelay", code, "msgs", d.id));
-    })).then(done, fail);
-  }
+  /* 「まとめて既読」は、通知・バッジを消すだけです。メッセージは消しません（消すときは各メッセージの「消す」を使います） */
+  lineMarkRead(docs.map(function (d) { return d.id; }));
+  renderLineMsgs(lineState.lastDocs, null);
+  $("lineListMsg").textContent = "全部既読にしたよ";
 });
 $("lineCodeForm").addEventListener("submit", function (e) {
   e.preventDefault();
