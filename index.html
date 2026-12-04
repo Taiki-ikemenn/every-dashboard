@@ -222,6 +222,47 @@
   @media (prefers-reduced-motion: reduce) {
     .flip-sep { animation: none; }
   }
+  /* ---------- 夜の時計モード（真っ黒な画面に、薄く光る大きな時計だけ） ---------- */
+  .night-overlay {
+    position: fixed; inset: 0; z-index: 120;
+    background: #000000;
+    display: none;
+    flex-direction: column; align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  .night-overlay.open { display: flex; }
+  .night-inner { text-align: center; max-width: 100%; }
+  .night-overlay .flip-clock { margin-top: 0; gap: 14px; }
+  .night-overlay .flip-group { gap: 8px; }
+  .night-overlay .flip-digit {
+    font-size: 7.2rem;
+    box-shadow: none;
+  }
+  .night-overlay .flip-half, .night-overlay .flip-leaf { color: #c9bda9; }  /* 薄い暖色グレー */
+  .night-overlay .flip-half-top, .night-overlay .flip-leaf-top { background: #1d1c1a; }
+  .night-overlay .flip-half-bottom, .night-overlay .flip-leaf-bottom { background: #131211; }
+  .night-overlay .flip-half span, .night-overlay .flip-leaf span { text-shadow: none; }
+  .night-overlay .flip-digit::after { background: rgba(0, 0, 0, .85); }
+  .night-overlay .flip-sep { color: #7a7264; font-size: 4rem; }
+  .night-date {
+    margin-top: 26px; font-size: 1.35rem; font-weight: 700;
+    letter-spacing: .06em; color: #8d8474;
+  }
+  .night-info { margin-top: 16px; font-size: 1.05rem; font-weight: 700; line-height: 2; color: #6f695d; }
+  .night-close {
+    position: absolute; left: 50%; bottom: calc(36px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    min-height: 48px; padding: 10px 34px; border-radius: 999px;
+    border: 1px solid #4a463f; background: rgba(28, 27, 25, .92); color: #cfc6b4;
+    font-size: 1rem; font-weight: 700; cursor: pointer;
+    opacity: 0; pointer-events: none; transition: opacity .35s ease;
+  }
+  .night-close.show { opacity: 1; pointer-events: auto; }
+  @media (max-width: 560px) {
+    .night-overlay .flip-digit { font-size: 4.6rem; }
+    .night-overlay .flip-sep { font-size: 2.6rem; }
+    .night-date { font-size: 1.1rem; }
+  }
   .badge-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 8px; }
   .badge {
     display: inline-block; padding: 6px 16px; border-radius: 999px;
@@ -672,6 +713,9 @@
         <span class="badge" id="dayKindBadge">--</span>
       </div>
       <div class="departure-line" id="departureLine" style="display:none"></div>
+      <div class="btn-row" style="justify-content:center;margin-top:14px">
+        <button class="btn ghost" type="button" id="nightModeBtn">夜モード</button>
+      </div>
     </div>
 
     <div class="card next-card">
@@ -1213,8 +1257,38 @@
       </form>
     </div>
     <div class="card">
+      <h2>夜の時計モード</h2>
+      <p class="note">夜になると、画面が真っ暗になって大きな時計だけが薄く光る「夜モード」に自動で入ります。壁に付けたまま寝ても眩しくありません。夜モード中は、画面をタップすると「閉じる」ボタンが出ます。上にスライドしても戻れます。</p>
+      <div style="display:flex;align-items:center;gap:12px;margin-top:12px">
+        <label class="switch"><input type="checkbox" id="nightAutoToggle"><span class="track"></span></label>
+        <span style="font-weight:700">自動で入る</span>
+      </div>
+      <form class="add-form" id="nightTimeForm" style="margin-top:14px">
+        <div>
+          <label class="f-label" for="nightStartInput">開始時刻</label>
+          <input type="time" id="nightStartInput">
+        </div>
+        <div>
+          <label class="f-label" for="nightEndInput">終了時刻</label>
+          <input type="time" id="nightEndInput">
+        </div>
+        <div>
+          <button class="btn" type="submit">保存する</button>
+        </div>
+      </form>
+      <div class="bg-alpha-row">
+        <label class="f-label" for="nightBrightRange" style="margin-bottom:0">明るさ</label>
+        <input type="range" id="nightBrightRange" min="20" max="100" step="5" value="60">
+        <span class="bg-alpha-val" id="nightBrightVal">60%</span>
+      </div>
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn" type="button" id="nightStartNowBtn">今すぐ夜モードにする</button>
+      </div>
+      <p class="note" style="margin-top:10px">夜モードの間も時計を表示し続けるには、iPad本体の「設定 → 画面表示と明るさ → 自動ロック」を「しない」にしておいてね。自動ロックはウェブページからは止められません。</p>
+    </div>
+    <div class="card">
       <h2>このアプリについて</h2>
-      <p class="note">バージョン <span id="appVersion">v.1.5.0</span></p>
+      <p class="note">バージョン <span id="appVersion">v.1.6.0</span></p>
       <p class="note" style="margin-top:6px">メニューは、画面のどこでも下から上にスライドすると出ます。</p>
     </div>
     <div class="card">
@@ -1230,6 +1304,29 @@
 <div class="float-menu" id="floatMenu" aria-label="メニュー">
   <div class="float-menu-inner" id="floatMenuInner"></div>
   <button type="button" class="float-menu-close" id="floatMenuClose" aria-label="メニューを閉じる">×</button>
+</div>
+
+<!-- ============ 夜の時計モード（全画面オーバーレイ） ============ -->
+<div class="night-overlay" id="nightOverlay" aria-label="夜の時計モード">
+  <div class="night-inner" id="nightInner">
+    <div class="flip-clock" role="timer" aria-label="現在時刻">
+      <div class="flip-group">
+        <div class="flip-digit" id="nightH1"><div class="flip-half flip-half-top"><span>0</span></div><div class="flip-half flip-half-bottom"><span>0</span></div><div class="flip-leaf flip-leaf-top"><span>0</span></div><div class="flip-leaf flip-leaf-bottom"><span>0</span></div></div>
+        <div class="flip-digit" id="nightH2"><div class="flip-half flip-half-top"><span>0</span></div><div class="flip-half flip-half-bottom"><span>0</span></div><div class="flip-leaf flip-leaf-top"><span>0</span></div><div class="flip-leaf flip-leaf-bottom"><span>0</span></div></div>
+      </div>
+      <div class="flip-sep" aria-hidden="true">:</div>
+      <div class="flip-group">
+        <div class="flip-digit" id="nightM1"><div class="flip-half flip-half-top"><span>0</span></div><div class="flip-half flip-half-bottom"><span>0</span></div><div class="flip-leaf flip-leaf-top"><span>0</span></div><div class="flip-leaf flip-leaf-bottom"><span>0</span></div></div>
+        <div class="flip-digit" id="nightM2"><div class="flip-half flip-half-top"><span>0</span></div><div class="flip-half flip-half-bottom"><span>0</span></div><div class="flip-leaf flip-leaf-top"><span>0</span></div><div class="flip-leaf flip-leaf-bottom"><span>0</span></div></div>
+      </div>
+    </div>
+    <div class="night-date" id="nightDate">--</div>
+    <div class="night-info">
+      <div id="nightWeather"></div>
+      <div id="nightTrash"></div>
+    </div>
+  </div>
+  <button type="button" class="night-close" id="nightCloseBtn">閉じる</button>
 </div>
 
 <script>
@@ -1282,7 +1379,7 @@ var WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 
 /* ================= 保存 ================= */
 var LS = { settings: "ed_settings", events: "ed_events", reminders: "ed_reminders", schedule: "ed_schedule_by_date", checklistCustom: "ed_checklist_custom", checklistState: "ed_checklist_state", checklistHidden: "ed_checklist_hidden", memo: "ed_memo", trash: "ed_trash" };
-var APP_VERSION = "v.1.5.0";   /* バージョン（設定タブに表示します） */
+var APP_VERSION = "v.1.6.0";   /* バージョン（設定タブに表示します） */
 var TAB_DEFS = [
   { id: "home", label: "ホーム", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 11l9-8 9 8'/><path d='M5 10v10h14V10'/></svg>" },
   { id: "school", label: "学校", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20V8l8-5 8 5v12'/><path d='M2 20h20'/><path d='M10 20v-5h4v5'/></svg>" },
@@ -1327,6 +1424,10 @@ settings.tabs.home = true;
 settings.tabs.settings = true;
 if (["none", "photo", "camera"].indexOf(settings.bgMode) === -1) settings.bgMode = "none";
 if (typeof settings.bgScale !== "number" || settings.bgScale < 50 || settings.bgScale > 200) settings.bgScale = 100;
+if (typeof settings.nightAuto !== "boolean") settings.nightAuto = true;
+if (!/^\d{2}:\d{2}$/.test(settings.nightStart || "")) settings.nightStart = "21:00";
+if (!/^\d{2}:\d{2}$/.test(settings.nightEnd || "")) settings.nightEnd = "06:00";
+if (typeof settings.nightBrightness !== "number" || settings.nightBrightness < 20 || settings.nightBrightness > 100) settings.nightBrightness = 60;
 
 var checklistCustom = loadJSON(LS.checklistCustom, []);
 if (!Array.isArray(checklistCustom)) checklistCustom = [];
@@ -1495,7 +1596,10 @@ function judgeSwipeUp(start, endX, endY) {
   var dy = start.y - endY;                    /* 上向きが正 */
   var dx = Math.abs(endX - start.x);
   var dt = Date.now() - start.time;
-  if (dy >= 48 && dy > dx && dt <= 600) showFloatMenu();
+  if (dy >= 48 && dy > dx && dt <= 600) {
+    if (typeof nightActive !== "undefined" && nightActive) { exitNightMode(true); return; }  /* 夜モード中は、上スワイプで通常画面に戻る */
+    showFloatMenu();
+  }
 }
 document.addEventListener("touchstart", function (e) {
   if (e.touches.length === 1) {
@@ -1628,6 +1732,154 @@ function updateFlipClock(now) {
   flipDigitTo($("flipS2"), s.charAt(1));
 }
 
+/* ================= 夜の時計モード =================
+   真っ黒な画面に、薄く光る大きなパラパラ時計と日付、明日の天気・ゴミ出しだけを出す。
+   壁に付けたiPadが夜中に眩しくならないためのモード。 */
+var nightActive = false;        /* 夜モード表示中か */
+var nightAutoEntered = false;   /* 自動で入ったか（手動で入れた場合は時間帯が終わっても消さない） */
+var nightDismissedKey = "";     /* 手動で閉じた「開始回」のキー。その回は自動で入らない */
+var nightCloseTimer = null;
+var nightInfoDayKey = "";       /* 明日の天気・ゴミ出しを描いた日 */
+var lastWeatherData = null;     /* 直近に取得できた天気データ（夜モードの「明日の天気」に使う） */
+
+/* 今が夜モードの時間帯なら、その「開始回」を表すキー（開始した日の日付）を返す。帯の外なら ""。
+   開始 < 終了（例 1:00〜5:00）にも、開始 > 終了（例 21:00〜翌6:00、日付またぎ）にも対応する。 */
+function nightWindowKey(now) {
+  var start = hmToMin(settings.nightStart), end = hmToMin(settings.nightEnd);
+  var cur = now.getHours() * 60 + now.getMinutes();
+  if (start === end) return "";
+  if (start < end) {
+    return (cur >= start && cur < end) ? dateKey(now) : "";
+  }
+  if (cur >= start) return dateKey(now);
+  if (cur < end) {
+    var y = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+    return dateKey(y);
+  }
+  return "";
+}
+function nightWeatherText() {
+  var data = lastWeatherData;
+  if (!data || !data.daily || !data.daily.time) return "";
+  var tomorrow = new Date();
+  var tKey = dateKey(new Date(tomorrow.getFullYear(), tomorrow.getMonth(), tomorrow.getDate() + 1));
+  var idx = -1;
+  for (var i = 0; i < data.daily.time.length; i++) {
+    if (data.daily.time[i] === tKey) { idx = i; break; }
+  }
+  if (idx === -1) return "";
+  var parts = ["明日の天気：" + weatherInfo(data.daily.weather_code[idx])[0]];
+  if (typeof data.daily.temperature_2m_max[idx] === "number" && typeof data.daily.temperature_2m_min[idx] === "number") {
+    parts.push("最高 " + Math.round(data.daily.temperature_2m_max[idx]) + "℃ ／ 最低 " + Math.round(data.daily.temperature_2m_min[idx]) + "℃");
+  }
+  var rain = data.daily.precipitation_probability_max ? data.daily.precipitation_probability_max[idx] : null;
+  if (rain !== null && rain !== undefined) parts.push("雨の確率 " + rain + "％");
+  return parts.join("　");
+}
+function renderNightInfo() {
+  var now = new Date();
+  nightInfoDayKey = dateKey(now);
+  var wt = nightWeatherText();
+  var wEl = $("nightWeather");
+  wEl.textContent = wt;
+  wEl.style.display = wt ? "block" : "none";
+  var tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  var names = trashNamesOn(tomorrow);
+  var tEl = $("nightTrash");
+  tEl.textContent = names.length ? ("明日のゴミ出し：" + names.join("、")) : "";
+  tEl.style.display = names.length ? "block" : "none";
+}
+function updateNightClock(now) {
+  if (!nightActive) return;
+  var h = pad(now.getHours()), m = pad(now.getMinutes());
+  flipDigitTo($("nightH1"), h.charAt(0));
+  flipDigitTo($("nightH2"), h.charAt(1));
+  flipDigitTo($("nightM1"), m.charAt(0));
+  flipDigitTo($("nightM2"), m.charAt(1));
+  $("nightDate").textContent = now.getFullYear() + "年" + (now.getMonth() + 1) + "月" + now.getDate() + "日（" + WEEKDAYS[now.getDay()] + "）";
+  if (nightInfoDayKey !== dateKey(now)) renderNightInfo();  /* 日付が変わったら明日の情報を描き直す */
+}
+function enterNightMode(auto) {
+  if (nightActive) return;
+  nightActive = true;
+  nightAutoEntered = !!auto;
+  /* 背景カメラが動いていたら止めておき、夜モードを出たら再開する */
+  if (cameraActive) { cameraResume = true; stopCamera(); }
+  hideFloatMenu();
+  $("nightInner").style.opacity = (settings.nightBrightness / 100).toString();
+  nightInfoDayKey = "";
+  renderNightInfo();
+  $("nightOverlay").classList.add("open");
+  updateNightClock(new Date());
+}
+function exitNightMode(manual) {
+  if (!nightActive) return;
+  nightActive = false;
+  nightAutoEntered = false;
+  $("nightOverlay").classList.remove("open");
+  hideNightClose();
+  if (manual) {
+    var k = nightWindowKey(new Date());
+    if (k) nightDismissedKey = k;   /* この開始回は、もう自動で入らない */
+  }
+  if (cameraResume && settings.bgMode === "camera" && !document.hidden) {
+    cameraResume = false;
+    startCamera();
+  }
+}
+function checkNightMode() {
+  if (document.hidden) return;
+  var k = nightWindowKey(new Date());
+  if (!k) {
+    /* 時間帯の外：自動で入った場合だけ自動で戻る（手動で入れた場合はそのまま） */
+    if (nightActive && nightAutoEntered) exitNightMode(false);
+    return;
+  }
+  if (!settings.nightAuto) return;
+  if (nightDismissedKey === k) return;   /* この回は手動で閉じたので入らない */
+  if (!nightActive) enterNightMode(true);
+}
+function showNightClose() {
+  $("nightCloseBtn").classList.add("show");
+  if (nightCloseTimer) clearTimeout(nightCloseTimer);
+  nightCloseTimer = setTimeout(hideNightClose, 4000);
+}
+function hideNightClose() {
+  var b = $("nightCloseBtn");
+  if (b) b.classList.remove("show");
+  if (nightCloseTimer) { clearTimeout(nightCloseTimer); nightCloseTimer = null; }
+}
+$("nightOverlay").addEventListener("click", function (e) {
+  if (e.target === $("nightCloseBtn")) return;
+  showNightClose();
+});
+$("nightCloseBtn").addEventListener("click", function (e) {
+  e.stopPropagation();
+  exitNightMode(true);
+});
+$("nightModeBtn").addEventListener("click", function () { enterNightMode(false); });
+$("nightStartNowBtn").addEventListener("click", function () { enterNightMode(false); });
+$("nightAutoToggle").addEventListener("change", function () {
+  settings.nightAuto = $("nightAutoToggle").checked;
+  saveJSON(LS.settings, settings);
+  if (!settings.nightAuto && nightActive && nightAutoEntered) exitNightMode(false);
+  checkNightMode();
+});
+$("nightTimeForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  settings.nightStart = $("nightStartInput").value || "21:00";
+  settings.nightEnd = $("nightEndInput").value || "06:00";
+  saveJSON(LS.settings, settings);
+  nightDismissedKey = "";   /* 時刻を変えたら、閉じた記録はリセットする */
+  checkNightMode();
+});
+$("nightBrightRange").addEventListener("input", function () {
+  settings.nightBrightness = parseInt($("nightBrightRange").value, 10) || 60;
+  saveJSON(LS.settings, settings);
+  $("nightBrightVal").textContent = settings.nightBrightness + "%";
+  $("nightInner").style.opacity = (settings.nightBrightness / 100).toString();
+});
+
 var lastPeriodKey = "__init__";
 var lastTrashDayKey = "__init__";
 function tick() {
@@ -1636,6 +1888,7 @@ function tick() {
   var weekday = now.getDay();
   $("clockDate").textContent = now.getFullYear() + "年" + (now.getMonth() + 1) + "月" + now.getDate() + "日（" + WEEKDAYS[weekday] + "）";
   updateFlipClock(now);
+  updateNightClock(now);
 
   /* 日が変わったら、ゴミ出しの表示を描き直す */
   if (key !== lastTrashDayKey) {
@@ -1990,6 +2243,14 @@ function applySettings() {
   $("departureInput").value = settings.departure || "";
   var verEl = $("appVersion");
   if (verEl) verEl.textContent = APP_VERSION;
+  var naT = $("nightAutoToggle");
+  if (naT) naT.checked = !!settings.nightAuto;
+  var nsI = $("nightStartInput");
+  if (nsI) nsI.value = settings.nightStart;
+  var neI = $("nightEndInput");
+  if (neI) neI.value = settings.nightEnd;
+  var nbR = $("nightBrightRange");
+  if (nbR) { nbR.value = settings.nightBrightness; $("nightBrightVal").textContent = settings.nightBrightness + "%"; }
   renderBgSettings();
   var line = $("departureLine");
   if (settings.departure) {
@@ -2390,7 +2651,8 @@ document.addEventListener("visibilitychange", function () {
   if (document.hidden) {
     if (cameraActive) { cameraResume = true; stopCamera(); }
     stopMirror();
-  } else if (cameraResume && settings.bgMode === "camera") {
+  } else if (cameraResume && settings.bgMode === "camera" && !nightActive) {
+    /* 夜モード中は背景カメラを再開しない（夜モードを出るときに再開する） */
     cameraResume = false;
     startCamera();
   }
@@ -2442,8 +2704,10 @@ function loadWeather() {
     if (!res.ok) throw new Error("bad response");
     return res.json();
   }).then(function (data) {
+    lastWeatherData = data;   /* 夜モードの「明日の天気」でも使う */
     renderHomeWeather(data);
     renderWeatherTab(data);
+    if (nightActive) renderNightInfo();
   }).catch(function () {
     $("weatherIcon").innerHTML = weatherSVG("cloud");
     $("weatherCond").textContent = "天気を取得できませんでした";
@@ -3893,6 +4157,11 @@ setInterval(tick, 1000);
 setInterval(checkReminders, 20000);
 checkReminders();
 setInterval(loadWeather, 30 * 60 * 1000);
+setInterval(checkNightMode, 30000);
+document.addEventListener("visibilitychange", function () {
+  if (!document.hidden) checkNightMode();
+});
+checkNightMode();
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
