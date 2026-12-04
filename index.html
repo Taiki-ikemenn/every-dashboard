@@ -612,14 +612,33 @@
   }
   .trash-week-list .tw-day { font-weight: 800; min-width: 0; }
   .trash-week-list .tw-items { font-weight: 700; color: var(--accent-dark); text-align: right; overflow-wrap: anywhere; }
-  .trash-rule { border: 2px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
-  .trash-rule-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
-  .trash-rule-name { font-size: 1.1rem; font-weight: 800; }
-  .trash-checks { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 2px 0 6px; }
-  .trash-checks label { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; cursor: pointer; min-height: 40px; }
+  /* ゴミ出し「設定」：アコーディオン（畳んだ行が並び、開くのは1種類だけ） */
+  .trash-rule { border: 2px solid var(--border); border-radius: 14px; padding: 6px 12px; margin-bottom: 5px; background: var(--card); }
+  .trash-rule.open { border-color: var(--accent); }
+  .trash-rule-head { display: flex; align-items: center; gap: 8px; }
+  .trash-rule-toggle {
+    flex: 1 1 auto; min-width: 0; min-height: 32px;
+    display: flex; align-items: center; gap: 10px;
+    background: none; border: none; padding: 2px 0; margin: 0;
+    font: inherit; color: var(--text); cursor: pointer; text-align: left;
+  }
+  .trash-rule-name { font-size: 1.02rem; font-weight: 800; flex: 0 0 auto; }
+  .trash-rule-summary { font-size: .92rem; font-weight: 700; color: var(--muted); flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+  .trash-rule-chev { flex: 0 0 auto; font-size: .8rem; font-weight: 800; color: var(--accent-dark); transition: transform .15s ease; }
+  .trash-rule.open .trash-rule-chev { transform: rotate(180deg); }
+  .trash-rule-head .btn.small { min-height: 32px; padding: 4px 12px; }
+  .trash-rule-editor { margin-top: 6px; }
+  .trash-rule-editor[hidden] { display: none; }
+  .trash-editor-cols { display: flex; flex-direction: column; gap: 8px; }
+  @media (min-width: 700px) {
+    .trash-editor-cols { flex-direction: row; gap: 8px 24px; }
+    .trash-editor-col { flex: 1 1 0; min-width: 0; }
+  }
+  .trash-checks { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 2px 0 0; align-items: center; }
+  .trash-checks label { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; cursor: pointer; min-height: 32px; }
   .trash-checks input[type="checkbox"] { width: 26px; height: 26px; accent-color: var(--secondary); margin: 0; flex: 0 0 auto; }
-  .trash-sub { font-size: .9rem; font-weight: 700; color: var(--muted); margin-top: 8px; }
-  .trash-nth-select { min-height: 48px; font: inherit; font-weight: 700; border: 2px solid var(--border); border-radius: 12px; padding: 6px 10px; background: var(--card); color: var(--text); }
+  .trash-sub { font-size: .85rem; font-weight: 700; color: var(--muted); }
+  .trash-nth-select { min-height: 38px; font: inherit; font-size: .95rem; font-weight: 700; border: 2px solid var(--border); border-radius: 12px; padding: 4px 8px; background: var(--card); color: var(--text); }
 
   /* ゴミカレンダー（月表示） */
   .trash-cal-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -821,8 +840,6 @@
   /* ゴミカレンダー：残りの高さいっぱいに */
   #page-trash .trash-cal-grid { flex: 1 1 auto; min-height: 0; grid-auto-rows: 1fr; }
   .trash-cal-cell { min-height: 0; }
-  .trash-rule { padding: 10px 12px; margin-bottom: 8px; }
-  .trash-checks label { min-height: 34px; }
 
   /* LINE：メッセージ一覧のページ送り */
   #page-line > .card { flex: 1 1 auto; display: flex; flex-direction: column; }
@@ -1003,14 +1020,8 @@
      サイズ側を下のメディアクエリで調整して、必ず1画面に収まるようにする */
   #page-home > .card { flex: 0 0 auto; }
 
-  /* ゴミ出し「設定」：横幅がある画面ではルールの中身を横並びにして、1ルールの高さを抑える */
+  /* 予定・リマインダーの「一覧」：横幅がある画面では2列にして、末尾まで見えるようにする */
   @media (min-width: 700px) {
-    .trash-rule { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
-    .trash-rule-head { margin-bottom: 0; flex: 0 0 7.2em; }
-    .trash-sub { margin-top: 0; flex: 0 0 auto; }
-    .trash-checks { margin: 0; flex: 0 1 auto; }
-    .trash-nth-select { min-height: 38px; padding: 4px 8px; width: auto; }
-    /* 予定・リマインダーの「一覧」：横幅がある画面では2列にして、末尾まで見えるようにする */
     #page-events .subpage .item-list, #page-reminders .subpage .item-list {
       display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px;
     }
@@ -1044,11 +1055,6 @@
     #page-home .card h2 { margin-bottom: 8px; }
     .weather-cond { font-size: 1.2rem; }
     .weather-detail { line-height: 1.5; margin-top: 2px; }
-    /* ゴミ出し「設定」：チェックまわりを詰める */
-    .trash-rule { padding: 8px 12px; margin-bottom: 6px; }
-    .trash-checks { gap: 4px 12px; }
-    .trash-checks label { min-height: 30px; }
-    .trash-checks input[type="checkbox"] { width: 24px; height: 24px; }
     /* 設定「背景」：行間を詰める */
     .bg-alpha-row { margin-top: 8px; }
   }
@@ -1977,7 +1983,7 @@
 <div class="card">
       <h2>このアプリについて</h2>
       <p class="note">アプリ名：毎日ダッシュボード</p>
-      <p class="note" style="margin-top:6px">バージョン <span id="appVersion">v.1.10.1</span></p>
+      <p class="note" style="margin-top:6px">バージョン <span id="appVersion">v.1.10.2</span></p>
       <p class="note" style="margin-top:6px">メニューは、画面のどこでも下から上にスライドすると出ます。</p>
     </div>
 <div class="card">
@@ -2071,7 +2077,7 @@ var WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 
 /* ================= 保存 ================= */
 var LS = { settings: "ed_settings", events: "ed_events", reminders: "ed_reminders", schedule: "ed_schedule_by_date", checklistCustom: "ed_checklist_custom", checklistState: "ed_checklist_state", checklistHidden: "ed_checklist_hidden", memo: "ed_memo", trash: "ed_trash", bosaiMemo: "ed_bosai_memo", recipePick: "ed_recipe_pick" };
-var APP_VERSION = "v.1.10.1";   /* バージョン（設定タブに表示します） */
+var APP_VERSION = "v.1.10.2";   /* バージョン（設定タブに表示します） */
 var TAB_DEFS = [
   { id: "home", label: "ホーム", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 11l9-8 9 8'/><path d='M5 10v10h14V10'/></svg>" },
   { id: "school", label: "学校", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20V8l8-5 8 5v12'/><path d='M2 20h20'/><path d='M10 20v-5h4v5'/></svg>" },
@@ -3979,22 +3985,76 @@ $("trashCalToday").addEventListener("click", function () {
   trashCalSelected = new Date(n.getFullYear(), n.getMonth(), n.getDate());
   renderTrashCalendar();
 });
+/* ゴミ出し「設定」のアコーディオン：開いている種類は1つだけ（種類名で覚える） */
+var trashOpenRule = null;
+function trashRuleSummary(rule) {
+  var parts = [];
+  if (rule.weekdays && rule.weekdays.length) {
+    var wds = rule.weekdays.slice().sort(function (a, b) { return a - b; });
+    parts.push("毎週 " + wds.map(function (wd) { return WEEKDAYS[wd]; }).join("・"));
+  }
+  if (rule.nthWeeks && rule.nthWeeks.length) {
+    var ns = rule.nthWeeks.slice().sort(function (a, b) { return a - b; });
+    var nth = "第" + ns.join("・第");
+    if (rule.nthWeekday === null || rule.nthWeekday === undefined) nth += "（曜日を選んでね）";
+    else nth += " " + WEEKDAYS[rule.nthWeekday] + "曜";
+    parts.push(nth);
+  }
+  return parts.length ? parts.join(" ／ ") : "未設定";
+}
+function applyTrashAccordion() {
+  var wrap = $("trashRuleList");
+  if (!wrap) return;
+  var boxes = wrap.querySelectorAll(".trash-rule");
+  for (var i = 0; i < boxes.length; i++) {
+    var box = boxes[i];
+    var open = (box.getAttribute("data-rule-name") === trashOpenRule);
+    box.classList.toggle("open", open);
+    var ed = box.querySelector(".trash-rule-editor");
+    if (ed) ed.hidden = !open;
+    var tg = box.querySelector(".trash-rule-toggle");
+    if (tg) tg.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+}
 function renderTrashRules() {
   var wrap = $("trashRuleList");
   if (!wrap) return;
   wrap.innerHTML = "";
+  if (trashOpenRule !== null && trashTypeNames().indexOf(trashOpenRule) === -1) trashOpenRule = null;
   trashTypeNames().forEach(function (name) {
     var rule = trashRuleFor(name);
     var isCustom = trashData.customTypes.indexOf(name) !== -1;
+    var isOpen = (trashOpenRule === name);
     var box = document.createElement("div");
-    box.className = "trash-rule";
+    box.className = "trash-rule" + (isOpen ? " open" : "");
+    box.setAttribute("data-rule-name", name);
 
+    /* 見出し行：種類名＋今の設定の要約。タップで開閉する */
     var head = document.createElement("div");
     head.className = "trash-rule-head";
+    var toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "trash-rule-toggle";
+    toggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
     var title = document.createElement("span");
     title.className = "trash-rule-name";
     title.textContent = name;
-    head.appendChild(title);
+    var summary = document.createElement("span");
+    summary.className = "trash-rule-summary";
+    summary.textContent = trashRuleSummary(rule);
+    var chev = document.createElement("span");
+    chev.className = "trash-rule-chev";
+    chev.setAttribute("aria-hidden", "true");
+    chev.textContent = "▼";
+    toggle.appendChild(title);
+    toggle.appendChild(summary);
+    toggle.appendChild(chev);
+    toggle.addEventListener("click", function () {
+      trashOpenRule = (trashOpenRule === name) ? null : name;
+      applyTrashAccordion();
+    });
+    head.appendChild(toggle);
+    function updateSummary() { summary.textContent = trashRuleSummary(trashRuleFor(name)); }
     if (isCustom) {
       var del = document.createElement("button");
       del.type = "button";
@@ -4011,11 +4071,26 @@ function renderTrashRules() {
     }
     box.appendChild(head);
 
+    /* 編集部：開いているときだけ見える。広い画面では2列にする */
+    var editor = document.createElement("div");
+    editor.className = "trash-rule-editor";
+    if (!isOpen) editor.hidden = true;
+    var cols = document.createElement("div");
+    cols.className = "trash-editor-cols";
+    var col1 = document.createElement("div");
+    col1.className = "trash-editor-col";
+    var col2 = document.createElement("div");
+    col2.className = "trash-editor-col";
+    cols.appendChild(col1);
+    cols.appendChild(col2);
+    editor.appendChild(cols);
+    box.appendChild(editor);
+
     /* 曜日ごと（毎週） */
     var sub1 = document.createElement("div");
     sub1.className = "trash-sub";
     sub1.textContent = "曜日ごと（毎週）";
-    box.appendChild(sub1);
+    col1.appendChild(sub1);
     var checks1 = document.createElement("div");
     checks1.className = "trash-checks";
     WEEKDAYS.forEach(function (wdLabel, wd) {
@@ -4028,6 +4103,7 @@ function renderTrashRules() {
         if (chk.checked) { if (r.weekdays.indexOf(wd) === -1) r.weekdays.push(wd); }
         else { r.weekdays = r.weekdays.filter(function (x) { return x !== wd; }); }
         saveTrash();
+        updateSummary();
         renderTrashHome();
         renderTrashWeek();
         renderTrashCalendar();
@@ -4036,13 +4112,13 @@ function renderTrashRules() {
       lab.appendChild(document.createTextNode(wdLabel));
       checks1.appendChild(lab);
     });
-    box.appendChild(checks1);
+    col1.appendChild(checks1);
 
     /* 第○曜日（月の第○番目の曜日） */
     var sub2 = document.createElement("div");
     sub2.className = "trash-sub";
     sub2.textContent = "第○曜日（月1回など）";
-    box.appendChild(sub2);
+    col2.appendChild(sub2);
     var checks2 = document.createElement("div");
     checks2.className = "trash-checks";
     [1, 2, 3, 4, 5].forEach(function (n) {
@@ -4055,6 +4131,7 @@ function renderTrashRules() {
         if (chk.checked) { if (r.nthWeeks.indexOf(n) === -1) r.nthWeeks.push(n); }
         else { r.nthWeeks = r.nthWeeks.filter(function (x) { return x !== n; }); }
         saveTrash();
+        updateSummary();
         renderTrashHome();
         renderTrashWeek();
         renderTrashCalendar();
@@ -4081,12 +4158,13 @@ function renderTrashRules() {
       var r = trashRuleFor(name);
       r.nthWeekday = (sel.value === "") ? null : parseInt(sel.value, 10);
       saveTrash();
+      updateSummary();
       renderTrashHome();
       renderTrashWeek();
       renderTrashCalendar();
     });
     checks2.appendChild(sel);
-    box.appendChild(checks2);
+    col2.appendChild(checks2);
 
     wrap.appendChild(box);
   });
