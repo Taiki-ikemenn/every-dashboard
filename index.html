@@ -1236,6 +1236,10 @@
         </div>
       </form>
       <p class="note" style="margin-top:10px">ゴミ出しの通知はありません（表示だけです）。前の晩に、ホームの「今日のゴミ出し」と「明日のゴミ出し」で確かめてね。</p>
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn danger" type="button" id="trashResetBtn">初期状態に戻す</button>
+      </div>
+      <p class="note" style="margin-top:6px">押すと、ゴミ出しの設定を初期状態（越谷市の収集日）に戻します。</p>
     </div>
     <div class="card">
       <h2>ゴミカレンダー</h2>
@@ -1550,7 +1554,7 @@ var WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 
 /* ================= 保存 ================= */
 var LS = { settings: "ed_settings", events: "ed_events", reminders: "ed_reminders", schedule: "ed_schedule_by_date", checklistCustom: "ed_checklist_custom", checklistState: "ed_checklist_state", checklistHidden: "ed_checklist_hidden", memo: "ed_memo", trash: "ed_trash" };
-var APP_VERSION = "v.1.8.3";   /* バージョン（設定タブに表示します） */
+var APP_VERSION = "v.1.8.4";   /* バージョン（設定タブに表示します） */
 var TAB_DEFS = [
   { id: "home", label: "ホーム", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 11l9-8 9 8'/><path d='M5 10v10h14V10'/></svg>" },
   { id: "school", label: "学校", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20V8l8-5 8 5v12'/><path d='M2 20h20'/><path d='M10 20v-5h4v5'/></svg>" },
@@ -3457,6 +3461,12 @@ $("trashAddForm").addEventListener("submit", function (e) {
   if (trashTypeNames().indexOf(name) !== -1) return;  /* 同じ種類は追加しない */
   trashData.customTypes.push(name);
   trashRuleFor(name);
+  saveTrash();
+  renderTrash();
+});
+$("trashResetBtn").addEventListener("click", function () {
+  if (!confirm("ゴミ出しの設定を初期状態（越谷市の収集日）に戻す？今の設定は消えるよ")) return;
+  trashData = defaultTrashData();
   saveTrash();
   renderTrash();
 });
