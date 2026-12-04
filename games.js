@@ -10,6 +10,11 @@
   /* ---------- ゲーム用の見た目（テーマ変数に合わせる） ---------- */
   var CSS = [
     ".gm-group-title{font-size:1.12rem;font-weight:800;color:var(--accent-dark);margin:16px 0 8px}",
+    ".gm-page{display:none}",
+    ".gm-page.on{display:block}",
+    ".gm-pager{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:16px}",
+    ".gm-pager .btn:disabled{opacity:.35;cursor:default}",
+    ".gm-page-info{font-weight:800;color:var(--accent-dark);font-variant-numeric:tabular-nums}",
     ".gm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}",
     ".gm-btn{font:inherit;font-weight:800;cursor:pointer;border:2px solid var(--border);border-radius:14px;background:var(--accent-soft);color:var(--accent-dark);min-height:58px;padding:10px 8px;font-size:1rem;line-height:1.35;overflow-wrap:anywhere}",
     ".gm-btn:active{transform:scale(.97)}",
@@ -206,10 +211,12 @@
   function buildHome() {
     var home = $("gameHome");
     if (!home) return;
+    var pages = [];
     GROUPS.forEach(function (gr) {
       var gs = GAMES.filter(function (g) { return g.group === gr; });
       if (!gs.length) return;
-      home.appendChild(el("h3", "gm-group-title", gr));
+      var page = el("div", "gm-page" + (pages.length === 0 ? " on" : ""));
+      page.appendChild(el("h3", "gm-group-title", gr));
       var grid = el("div", "gm-grid");
       gs.forEach(function (g) {
         var b = el("button", "gm-btn", g.emoji + " " + g.name);
@@ -217,8 +224,28 @@
         b.addEventListener("click", function () { openGame(g); });
         grid.appendChild(b);
       });
-      home.appendChild(grid);
+      page.appendChild(grid);
+      home.appendChild(page);
+      pages.push({ label: gr, page: page });
     });
+    if (pages.length < 2) return;
+    var cur = 0;
+    var pager = el("div", "gm-pager");
+    var info = el("span", "gm-page-info", "");
+    var prev = btn("‹ 前へ", "ghost", function () { show(cur - 1); });
+    var next = btn("次へ ›", "ghost", function () { show(cur + 1); });
+    function show(i) {
+      cur = Math.max(0, Math.min(pages.length - 1, i));
+      pages.forEach(function (p, j) { p.page.classList.toggle("on", j === cur); });
+      info.textContent = pages[cur].label + "（" + (cur + 1) + " / " + pages.length + "）";
+      prev.disabled = cur <= 0;
+      next.disabled = cur >= pages.length - 1;
+    }
+    pager.appendChild(prev);
+    pager.appendChild(info);
+    pager.appendChild(next);
+    home.appendChild(pager);
+    show(0);
   }
 
   /* ---------- 共通部品 ---------- */

@@ -17,7 +17,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
   html { font-size: 17px; }
-  html, body { overflow-x: hidden; }
+  html, body { overflow: hidden; height: 100%; }
   img, video { max-width: 100%; }
   html[data-font="large"] { font-size: 20px; }
 
@@ -409,7 +409,7 @@
     backdrop-filter: blur(12px) saturate(1.2);
   }
   .float-menu.open { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
-  .float-menu-inner { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+  .float-menu-inner { display: flex; gap: 2px; overflow: hidden; }
   .float-menu-inner::-webkit-scrollbar { display: none; }
   .float-menu-inner { min-width: 0; }
   .float-menu-inner button {
@@ -445,7 +445,7 @@
   .tab-page.active { display: block; }
 
   /* ---------- 天気タブ ---------- */
-  .hourly-scroll { display: flex; gap: 10px; overflow-x: auto; max-width: 100%; padding: 4px 2px 10px; }
+  .hourly-scroll { display: flex; gap: 10px; overflow-x: visible; max-width: 100%; padding: 4px 2px 10px; }
   .hourly-item {
     flex: 0 0 auto; min-width: 86px; text-align: center;
     background: rgba(0,0,0,.02); border: 1px solid var(--border); border-radius: 16px;
@@ -734,6 +734,183 @@
   .peel-seg.peeled-c { transform: rotate(158deg); }
   .peel-seg.peeled-r { transform: rotate(64deg); }
   .banana-done { text-align: center; font-size: 1.3rem; font-weight: 800; color: var(--accent-dark); }
+
+  /* ================= v.1.9.0：スクロールしないレイアウト＆ページ送り ================= */
+  body { height: 100dvh; min-height: 0; display: flex; flex-direction: column; padding-bottom: 0; }
+  .wrap { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 12px 14px calc(10px + env(safe-area-inset-bottom)); }
+  .tab-page { display: none; }
+  .tab-page.active { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden; gap: 12px; }
+  .tab-page .card { margin-bottom: 0; padding: 16px 18px; }
+  .tab-page > .card { flex: 0 1 auto; min-height: 0; overflow: hidden; }
+  .tab-page .grid { flex: 1 1 auto; min-height: 0; }
+  .tab-page .grid .card { min-height: 0; overflow: hidden; }
+
+  /* サブページ（タブの中のページ切り替え） */
+  .sub-pager { display: flex; gap: 8px; flex: 0 0 auto; flex-wrap: wrap; }
+  .sub-pager button {
+    flex: 1 1 0; min-height: 44px; padding: 8px 10px; border-radius: 12px;
+    border: 2px solid var(--border); background: var(--card);
+    font: inherit; font-size: .98rem; font-weight: 800; color: var(--muted); cursor: pointer;
+    overflow-wrap: anywhere;
+  }
+  .sub-pager button.active { background: var(--accent); border-color: var(--accent); color: #fff8ee; }
+  .subpage { display: none; }
+  .subpage.on { display: flex; flex-direction: column; gap: 12px; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+  .subpage > .card { flex: 0 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+  .subpage .item-list { min-height: 0; overflow: hidden; }
+  .subpage .item-list li { padding: 9px 6px; }
+
+  /* フローティングメニューのページ送り矢印（閉じるボタンと同じ形） */
+  .float-menu-arrow {
+    flex: 0 0 auto; width: 56px; height: 56px; min-width: 56px;
+    border-radius: 50%; border: none; cursor: pointer;
+    background: rgba(255, 255, 255, .15); color: #ffffff;
+    font-size: 1.35rem; font-weight: 800; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .float-menu-arrow:active { transform: translateY(1px); }
+  .float-menu-arrow:disabled { cursor: default; }
+
+  /* ホーム：全体を少し小さくして1画面に */
+  .clock-card { padding: 18px 20px 16px; }
+  .flip-digit { font-size: 3.5rem; }
+  .flip-digit.small { font-size: 1.75rem; }
+  .flip-sep { font-size: 2.4rem; }
+  .clock-date { font-size: 1.05rem; }
+  .next-title { font-size: 1.6rem; }
+  .next-count { font-size: 1.3rem; margin-top: 6px; }
+  .trash-today { font-size: 1.6rem; }
+  .home-line-status { font-size: 1.25rem; }
+
+  /* 学校：行間を詰める */
+  .period-list li { padding: 8px 12px; margin-bottom: 4px; }
+  .dismissal li { padding: 7px 4px; }
+  .seg { margin-bottom: 10px; }
+
+  /* 天気：時間ごとを折り返しグリッドに（横スクロール廃止） */
+  .hourly-scroll { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; overflow: visible; padding: 2px; }
+  .hourly-item { min-width: 0; padding: 10px 4px; }
+  .daily-list li { padding: 8px 6px; }
+
+  /* 持ち物：2列に広げて縦を短く */
+  @media (min-width: 700px) {
+    .check-list { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+  }
+  .check-list li { padding: 6px 12px 6px 6px; }
+  .check-list label.check-main { padding: 7px 4px; font-size: 1.05rem; }
+
+  /* タイマー */
+  .timer-display { font-size: 3.1rem; padding: 6px 0 10px; }
+
+  /* メモ：残り全部の高さを使う */
+  #page-memo > .card { flex: 1 1 auto; display: flex; flex-direction: column; }
+  textarea.memo-area { flex: 1 1 auto; min-height: 0; resize: none; }
+
+  /* カレンダー：残りの高さいっぱいに広げる */
+  #page-calendar > .card:first-child { flex: 1 1 auto; display: flex; flex-direction: column; }
+  .cal-grid { flex: 1 1 auto; min-height: 0; grid-auto-rows: 1fr; }
+  .cal-day { min-height: 0; }
+
+  /* 鏡 */
+  #page-mirror > .card { flex: 1 1 auto; display: flex; flex-direction: column; }
+  .mirror-video { flex: 1 1 auto; min-height: 0; aspect-ratio: auto; max-height: none; height: auto; }
+
+  /* ASMR：おもちゃの遊び場は残りの高さ */
+  .play-area { flex: 1 1 auto; height: auto; min-height: 240px; }
+
+  /* ゴミカレンダー：残りの高さいっぱいに */
+  #page-trash .trash-cal-grid { flex: 1 1 auto; min-height: 0; grid-auto-rows: 1fr; }
+  .trash-cal-cell { min-height: 0; }
+  .trash-rule { padding: 10px 12px; margin-bottom: 8px; }
+  .trash-checks label { min-height: 34px; }
+
+  /* LINE：メッセージ一覧のページ送り */
+  #page-line > .card { flex: 1 1 auto; display: flex; flex-direction: column; }
+  #lineSignedIn { flex: 1 1 auto; min-height: 0; flex-direction: column; }
+  #page-line #lineSignedIn { display: flex; }
+  #lineMsgs { flex: 1 1 auto; min-height: 0; flex-direction: column; }
+  #page-line #lineMsgs { display: flex; }
+  #lineList { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+  .line-pager { display: flex; align-items: center; gap: 12px; margin-top: 10px; flex: 0 0 auto; }
+  .line-page-info { font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  /* ゲーム */
+  #gameHomeCard, #gameStage { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+  #gameBody { min-height: 0; }
+
+  /* 設定：タブ表示リストを2列に */
+  .tabvis-list { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+  .tabvis-list li label { padding: 7px 8px; }
+
+  /* ================= v.1.9.1：時計を大きく＆反射（グレア）対策 ================= */
+  /* 時計パネル：背景（壁の写真・カメラ映像）や反射に数字が負けないよう、時計は常に濃い半透明パネルの上に置く。
+     パネルは適応コントラストの対象にせず、背景によらず常に濃色＋白文字で統一する */
+  .clock-panel {
+    margin-top: 2px;
+    background: rgba(12, 15, 22, .9);
+    border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: 18px;
+    padding: 12px 16px 14px;
+    box-shadow: 0 10px 26px rgba(5, 8, 16, .35), inset 0 1px 0 rgba(255, 255, 255, .08);
+  }
+  .clock-panel .clock-date {
+    color: rgba(255, 255, 255, .88);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .6), 0 0 10px rgba(0, 0, 0, .35);
+  }
+  .clock-panel .flip-clock { margin-top: 8px; }
+  /* 写真背景のときの日付の影（白いハロ側の既存ルール）も、パネルの上では暗い影に揃える */
+  html.photo-bg .clock-panel .clock-date { text-shadow: 0 1px 3px rgba(0, 0, 0, .6), 0 0 10px rgba(0, 0, 0, .35); }
+  /* 数字を大きく：画面の短い辺（vmin）基準なので、iPadの縦・横どちらの向きでも収まる。
+     v.1.9.0 の 3.5rem に対して約1.6倍（11vmin ≒ 90px ≒ 5.6rem） */
+  .clock-card .flip-digit { font-size: clamp(4rem, 11vmin, 6.2rem); border-radius: 12px; }
+  .clock-card .flip-digit .flip-half-top, .clock-card .flip-digit .flip-leaf-top { border-radius: 12px 12px 0 0; }
+  .clock-card .flip-digit .flip-half-bottom, .clock-card .flip-digit .flip-leaf-bottom { border-radius: 0 0 12px 12px; }
+  .clock-card .flip-digit.small { font-size: clamp(2rem, 5.5vmin, 3.1rem); border-radius: 9px; }
+  .clock-card .flip-digit.small .flip-half-top, .clock-card .flip-digit.small .flip-leaf-top { border-radius: 9px 9px 0 0; }
+  .clock-card .flip-digit.small .flip-half-bottom, .clock-card .flip-digit.small .flip-leaf-bottom { border-radius: 0 0 9px 9px; }
+  .clock-card .flip-sep { font-size: clamp(2.8rem, 7.5vmin, 4.3rem); color: #f4f6fa; text-shadow: 0 2px 6px rgba(0, 0, 0, .55); }
+  /* 数字の影を強くして、反射の中でも輪郭が立つように（夜モード側は専用ルールで影なしのまま） */
+  .flip-half span, .flip-leaf span { text-shadow: 0 2px 4px rgba(0, 0, 0, .6), 0 0 12px rgba(0, 0, 0, .4); }
+  /* ホーム：時計を大きくした分、ほかの間隔を詰めて1画面に収める */
+  #page-home { gap: 10px; }
+  #page-home .card { padding: 12px 16px; }
+  .clock-subrow { display: flex; align-items: center; justify-content: center; gap: 10px 14px; flex-wrap: wrap; margin-top: 10px; }
+  .clock-subrow .badge-row { margin-top: 0; }
+  .clock-card .departure-line { margin-top: 8px; font-size: 1rem; }
+  /* 夜の時計も少し大きく（画面の短い辺に合わせる） */
+  .night-overlay .flip-digit { font-size: clamp(7.2rem, 17vmin, 9.6rem); }
+  .night-overlay .flip-sep { font-size: clamp(4rem, 9.5vmin, 5.4rem); }
+
+  /* 高コントラスト表示：全部のカードを濃い不透明＋白文字にして、反射に強いマットな見た目にする。
+     背景の写真・カメラ映像や適応コントラストより優先される（JS側でも適応判定を止める） */
+  html.hc-on {
+    --bg: #0b0d11;
+    --card: #171a21;
+    --text: #f6f8fb;
+    --muted: rgba(238, 243, 250, .74);
+    --border: #454e61;
+    --accent-dark: #ffd9a3;
+    --accent-soft: #262b36;
+    --secondary-soft: #262b36;
+  }
+  html.hc-on .card {
+    background: #171a21 !important;
+    border-color: #454e61;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+    text-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  html.hc-on input, html.hc-on select, html.hc-on textarea.memo-area {
+    background: #10131a; color: #f6f8fb; border-color: #454e61;
+  }
+  html.hc-on .btn.ghost { background: #262b36; color: #ffd9a3; }
+  html.hc-on .btn.danger { background: #3a2320; color: #ffb4a2; }
+  html.hc-on .next-label { color: #ffd9a3; }
+  html.hc-on .period-list li, html.hc-on .trash-week-list li { background: rgba(255, 255, 255, .05); }
+  html.hc-on .sub-pager button { background: #171a21; }
+  html.hc-on #page-line .btn.ghost, html.hc-on #page-line .btn.danger { background: #262b36; color: #f6f8fb; }
+  html.hc-on #page-line .item-list li.line-group-head { background: #262b36; }
 </style>
 </head>
 <body>
@@ -743,19 +920,10 @@
 </div>
 <div class="wrap">
 
-  <div class="app-header">
-    <div class="logo" aria-hidden="true">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff8ee" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15.5" r="3.2"/><path d="M12 13.8v1.7l1.2.8"/></svg>
-    </div>
-    <div>
-      <h1>毎日ダッシュボード</h1>
-      <p>家族みんなの毎日ボード</p>
-    </div>
-  </div>
-
   <!-- ============ ホーム ============ -->
   <section class="tab-page active" id="page-home">
     <div class="card clock-card">
+      <div class="clock-panel">
       <div class="clock-date" id="clockDate">--</div>
       <div class="flip-clock" id="flipClock" role="timer" aria-label="現在時刻">
         <div class="flip-group">
@@ -773,14 +941,15 @@
           <div class="flip-digit small" id="flipS2"><div class="flip-half flip-half-top"><span>0</span></div><div class="flip-half flip-half-bottom"><span>0</span></div><div class="flip-leaf flip-leaf-top"><span>0</span></div><div class="flip-leaf flip-leaf-bottom"><span>0</span></div></div>
         </div>
       </div>
-      <div class="badge-row">
-        <span class="badge wood" id="scheduleBadge">--</span>
-        <span class="badge" id="dayKindBadge">--</span>
       </div>
-      <div class="departure-line" id="departureLine" style="display:none"></div>
-      <div class="btn-row" style="justify-content:center;margin-top:14px">
+      <div class="clock-subrow">
+        <div class="badge-row">
+          <span class="badge wood" id="scheduleBadge">--</span>
+          <span class="badge" id="dayKindBadge">--</span>
+        </div>
         <button class="btn ghost" type="button" id="nightModeBtn">夜モード</button>
       </div>
+      <div class="departure-line" id="departureLine" style="display:none"></div>
     </div>
 
     <div class="card next-card">
@@ -841,7 +1010,8 @@
 
   <!-- ============ 予定 ============ -->
   <section class="tab-page" id="page-events">
-    <div class="card">
+        <div class="subpage" data-label="追加">
+<div class="card">
       <h2>予定を追加</h2>
       <form class="add-form" id="eventForm">
         <div>
@@ -873,16 +1043,20 @@
         </div>
       </form>
     </div>
-    <div class="card">
+    </div>
+    <div class="subpage" data-label="一覧">
+<div class="card">
       <h2>これからの予定</h2>
       <ul class="item-list" id="eventList"></ul>
       <p class="empty-note" id="eventEmpty">まだ予定がありません。上から追加してね。</p>
+    </div>
     </div>
   </section>
 
   <!-- ============ リマインダー ============ -->
   <section class="tab-page" id="page-reminders">
-    <div class="card">
+        <div class="subpage" data-label="通知と追加">
+<div class="card">
       <h2>通知</h2>
       <div class="btn-row">
         <button class="btn" type="button" id="notifyAllowBtn">通知を許可する</button>
@@ -891,7 +1065,7 @@
       <p class="note" id="notifyStatus">通知の状態を確認中…</p>
       <p class="note" style="margin-top:8px">アプリを閉じているときの通知は、各リマインダーの「iPadのカレンダーに追加」から登録すると、iPadのカレンダーが知らせてくれます。</p>
     </div>
-    <div class="card">
+<div class="card">
       <h2>リマインダーを追加</h2>
       <form class="add-form" id="reminderForm">
         <div>
@@ -932,16 +1106,20 @@
       </form>
       <p class="note" style="margin-top:10px">時間帯のリマインダーは、開始時刻に通知します。未定のリマインダーは通知せず、一覧に「時間未定」と表示されます。</p>
     </div>
-    <div class="card">
+    </div>
+    <div class="subpage" data-label="一覧">
+<div class="card">
       <h2>リマインダーの一覧</h2>
       <ul class="item-list" id="reminderList"></ul>
       <p class="empty-note" id="reminderEmpty">まだリマインダーが ありません。</p>
+    </div>
     </div>
   </section>
 
   <!-- ============ 天気 ============ -->
   <section class="tab-page" id="page-weather">
-    <div class="card">
+        <div class="subpage" data-label="今日">
+<div class="card">
       <h2>越谷市（埼玉県）の天気</h2>
       <div class="weather-main">
         <div class="weather-icon" id="wNowIcon" aria-hidden="true"></div>
@@ -952,7 +1130,7 @@
       </div>
       <p class="note" id="weatherTabStatus" style="margin-top:10px"></p>
     </div>
-    <div class="card">
+<div class="card">
       <h2>紫外線と花粉</h2>
       <div class="env-line" id="uvLine">紫外線を読み込み中…</div>
       <div class="env-line" id="pollenLine" style="display:none; margin-top:10px"></div>
@@ -961,15 +1139,18 @@
         <a class="btn ghost" href="https://tenki.jp/pollen/3/14/" target="_blank" rel="noopener">花粉情報を詳しく見る</a>
       </div>
     </div>
-    <div class="card">
+<div class="card">
       <h2>今日のこれからの天気（1時間ごと）</h2>
       <div class="hourly-scroll" id="hourlyList"></div>
       <p class="empty-note" id="hourlyEmpty" style="display:none">今日のこれからの時間の天気はありません。</p>
     </div>
-    <div class="card">
+    </div>
+    <div class="subpage" data-label="週間">
+<div class="card">
       <h2>7日間の天気</h2>
       <ul class="daily-list" id="dailyList"></ul>
       <p class="empty-note" id="dailyEmpty" style="display:none">天気を取得できませんでした。インターネットに接続しているか確かめてね。</p>
+    </div>
     </div>
   </section>
 
@@ -998,7 +1179,8 @@
 
   <!-- ============ タイマー ============ -->
   <section class="tab-page" id="page-timer">
-    <div class="card">
+        <div class="subpage" data-label="タイマー">
+<div class="card">
       <h2>カウントダウンタイマー</h2>
       <div class="timer-display" id="timerDisplay">00:00</div>
       <div>
@@ -1020,7 +1202,9 @@
       </div>
       <div class="timer-msg" id="timerMsg"></div>
     </div>
-    <div class="card">
+    </div>
+    <div class="subpage" data-label="ポモドーロ">
+<div class="card">
       <h2>ポモドーロ</h2>
       <div class="pomo-phase" id="pomoPhase">集中の時間</div>
       <div class="timer-display" id="pomoDisplay">25:00</div>
@@ -1041,7 +1225,9 @@
       <div class="timer-msg" id="pomoMsg"></div>
       <p class="note">集中の時間が終わると自動で休憩が始まり、休憩が終わると次の集中が始まります。終わるたびに通知でも知らせます。</p>
     </div>
-    <div class="card">
+    </div>
+    <div class="subpage" data-label="ストップウォッチ">
+<div class="card">
       <h2>ストップウォッチ</h2>
       <div class="timer-display" id="swDisplay">00:00.0</div>
       <div class="btn-row">
@@ -1049,6 +1235,7 @@
         <button class="btn sub" type="button" id="swStopBtn">ストップ</button>
         <button class="btn ghost" type="button" id="swResetBtn">リセット</button>
       </div>
+    </div>
     </div>
   </section>
 
@@ -1097,7 +1284,8 @@
 
   <!-- ============ ASMR ============ -->
   <section class="tab-page" id="page-asmr">
-    <div class="card">
+        <div class="subpage" data-label="音">
+<div class="card">
       <h2>ASMR（癒やしの音）</h2>
       <p class="note" style="margin-bottom:12px">ボタンを押すと音が出ます。もう一度押すと止まります。音は機械で作っているので、ファイルは使っていません。</p>
       <div class="asmr-grid">
@@ -1115,7 +1303,9 @@
       </div>
       <p class="note" id="asmrStatus" style="margin-top:10px">止まっています。ボタンを押すと音が出ます。</p>
     </div>
-    <div class="card">
+    </div>
+    <div class="subpage" data-label="おもちゃ">
+<div class="card">
       <h2>おもちゃ</h2>
       <div class="seg" id="toySeg">
         <button type="button" data-toy="keyboard" class="active">キーボード</button>
@@ -1196,6 +1386,7 @@
         <p class="note">皮をタップするか、下へドラッグすると剥けます。3枚とも剥くと「むけた！」が出ます。</p>
       </div>
     </div>
+    </div>
   </section>
 
   <!-- ============ ゲーム ============ -->
@@ -1217,12 +1408,32 @@
 
   <!-- ============ ゴミ出し ============ -->
   <section class="tab-page" id="page-trash">
-    <div class="card">
+        <div class="subpage" data-label="今日のゴミ">
+<div class="card">
       <h2>今週のゴミ出し（今日から7日分）</h2>
       <ul class="trash-week-list" id="trashWeekList"></ul>
-      <p class="empty-note" id="trashWeekEmpty" style="display:none">今週のゴミ出しは登録されていません。下の「収集日の設定」で、種類と曜日を設定してね。</p>
+      <p class="empty-note" id="trashWeekEmpty" style="display:none">今週のゴミ出しは登録されていません。「設定」のページで、種類と曜日を設定してね。</p>
     </div>
-    <div class="card">
+    </div>
+    <div class="subpage" data-label="カレンダー">
+<div class="card">
+      <h2>ゴミカレンダー</h2>
+      <div class="trash-cal-head">
+        <button class="btn ghost small" type="button" id="trashCalPrev" aria-label="前の月へ">＜</button>
+        <span class="trash-cal-label" id="trashCalLabel"></span>
+        <button class="btn ghost small" type="button" id="trashCalNext" aria-label="次の月へ">＞</button>
+        <button class="btn sub small" type="button" id="trashCalToday">今月</button>
+      </div>
+      <div class="trash-cal-week" aria-hidden="true">
+        <span class="sun">日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span class="sat">土</span>
+      </div>
+      <div class="trash-cal-grid" id="trashCalGrid"></div>
+      <p class="trash-cal-detail" id="trashCalDetail"></p>
+      <p class="empty-note" id="trashCalEmpty" style="display:none">「設定」のページで収集日を設定すると、ここにアイコンが出ます。</p>
+    </div>
+    </div>
+    <div class="subpage" data-label="設定">
+<div class="card">
       <h2>収集日の設定</h2>
       <p class="note" style="margin-bottom:10px">ゴミの種類ごとに、収集の曜日を設定してね。「曜日ごと」は毎週その曜日、「第○曜日」は月の第○○曜日のことです。住んでいる地域で収集日が違うので、当てはまるものだけチェックしてね。</p>
       <div id="trashRuleList"></div>
@@ -1241,20 +1452,6 @@
       </div>
       <p class="note" style="margin-top:6px">押すと、ゴミ出しの設定を初期状態（越谷市の収集日）に戻します。</p>
     </div>
-    <div class="card">
-      <h2>ゴミカレンダー</h2>
-      <div class="trash-cal-head">
-        <button class="btn ghost small" type="button" id="trashCalPrev" aria-label="前の月へ">＜</button>
-        <span class="trash-cal-label" id="trashCalLabel"></span>
-        <button class="btn ghost small" type="button" id="trashCalNext" aria-label="次の月へ">＞</button>
-        <button class="btn sub small" type="button" id="trashCalToday">今月</button>
-      </div>
-      <div class="trash-cal-week" aria-hidden="true">
-        <span class="sun">日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span class="sat">土</span>
-      </div>
-      <div class="trash-cal-grid" id="trashCalGrid"></div>
-      <p class="trash-cal-detail" id="trashCalDetail"></p>
-      <p class="empty-note" id="trashCalEmpty" style="display:none">上の「収集日の設定」で収集日を設定すると、ここにアイコンが出ます。</p>
     </div>
   </section>
 
@@ -1309,6 +1506,11 @@
           </div>
           <p class="empty-note" id="lineEmpty" style="display:none">新しいLINEは来ていません</p>
           <ul class="item-list" id="lineList"></ul>
+          <div class="line-pager" id="linePager" style="display:none">
+            <button class="btn ghost small" type="button" id="linePagePrev">‹ 前へ</button>
+            <span class="line-page-info" id="linePageInfo"></span>
+            <button class="btn ghost small" type="button" id="linePageNext">次へ ›</button>
+          </div>
           <p class="note" id="lineListMsg" style="margin-top:10px"></p>
         </div>
       </div>
@@ -1318,7 +1520,8 @@
 
   <!-- ============ 設定 ============ -->
   <section class="tab-page" id="page-settings">
-    <div class="card">
+    <div class="subpage" data-label="表示">
+<div class="card">
       <h2>今日の日課</h2>
       <div class="seg" id="settingsScheduleSeg">
         <button type="button" data-type="normal">通常日課</button>
@@ -1327,7 +1530,33 @@
       </div>
       <p class="note">「学校」タブの切り替えと同じ設定です。その日だけに保存されます。</p>
     </div>
-    <div class="card">
+<div class="card">
+      <h2>テーマカラー</h2>
+      <div class="seg" id="themeSeg">
+        <button type="button" data-theme-value="wood">木目ブラウン</button>
+        <button type="button" data-theme-value="sage">セージグリーン</button>
+        <button type="button" data-theme-value="sky">そらいろ</button>
+        <button type="button" data-theme-value="skyblue">空色</button>
+      </div>
+    </div>
+<div class="card">
+      <h2>文字の大きさ</h2>
+      <div class="seg" id="fontSeg">
+        <button type="button" data-font-value="normal">普通</button>
+        <button type="button" data-font-value="large">大きい</button>
+      </div>
+    </div>
+<div class="card">
+      <h2>高コントラスト表示</h2>
+      <p class="note">オンにすると、全部のカードが濃い色＋白い文字になります。明るい場所や、画面の反射で見にくいときに読みやすくなります。背景の写真・カメラ映像があっても、カードは濃い色のままになります。</p>
+      <div style="display:flex;align-items:center;gap:12px;margin-top:12px">
+        <label class="switch"><input type="checkbox" id="hcToggle"><span class="track"></span></label>
+        <span style="font-weight:700">高コントラスト表示</span>
+      </div>
+    </div>
+    </div>
+    <div class="subpage" data-label="タブの表示">
+<div class="card">
       <h2>タブの表示</h2>
       <p class="note" style="margin-bottom:8px">メニューに出すタブを選べます。チェックを外したタブはメニューに出なくなります。</p>
       <ul class="tabvis-list">
@@ -1348,16 +1577,9 @@
         <li class="fixed"><label><input type="checkbox" id="tabvis-settings" checked disabled> 設定 <span class="fixed-note">（常時表示）</span></label></li>
       </ul>
     </div>
-    <div class="card">
-      <h2>テーマカラー</h2>
-      <div class="seg" id="themeSeg">
-        <button type="button" data-theme-value="wood">木目ブラウン</button>
-        <button type="button" data-theme-value="sage">セージグリーン</button>
-        <button type="button" data-theme-value="sky">そらいろ</button>
-        <button type="button" data-theme-value="skyblue">空色</button>
-      </div>
     </div>
-    <div class="card">
+    <div class="subpage" data-label="背景">
+<div class="card">
       <h2>背景</h2>
       <p class="note">背景の種類を選べます。「写真」は、iPadを固定する壁の写真を背景にして、壁に溶け込むようなパススルー風の見た目になります。「カメラ（リアルタイム）」は、iPadのカメラの映像をそのまま背景に映すので、周りの様子とそのまま重なります。写真はこの端末の中（IndexedDB）にだけ保存されます。</p>
       <div class="seg" id="bgModeSeg" style="margin-top:12px">
@@ -1395,14 +1617,9 @@
       </div>
       <p class="note" style="margin-top:8px">背景の明るい所では黒い文字、暗い所では白い文字に自動で切り替わって、見やすくなります。</p>
     </div>
-    <div class="card">
-      <h2>文字の大きさ</h2>
-      <div class="seg" id="fontSeg">
-        <button type="button" data-font-value="normal">普通</button>
-        <button type="button" data-font-value="large">大きい</button>
-      </div>
     </div>
-    <div class="card">
+    <div class="subpage" data-label="夜と出発">
+<div class="card">
       <h2>家を出る時間</h2>
       <form class="add-form" id="departureForm">
         <div>
@@ -1417,7 +1634,7 @@
         </div>
       </form>
     </div>
-    <div class="card">
+<div class="card">
       <h2>夜の時計モード</h2>
       <p class="note">夜になると、画面が真っ暗になって大きな時計だけが薄く光る「夜モード」に自動で入ります。壁に付けたまま寝ても眩しくありません。夜モード中は、画面をタップすると「閉じる」ボタンが出ます。上にスライドしても戻れます。</p>
       <div style="display:flex;align-items:center;gap:12px;margin-top:12px">
@@ -1447,7 +1664,9 @@
       </div>
       <p class="note" style="margin-top:10px">夜モードの間も時計を表示し続けるには、iPad本体の「設定 → 画面表示と明るさ → 自動ロック」を「しない」にしておいてね。自動ロックはウェブページからは止められません。</p>
     </div>
-    <div class="card">
+    </div>
+    <div class="subpage" data-label="LINE・その他">
+<div class="card">
       <h2>LINE</h2>
       <p class="note">コードは nicehome+ で作ったものと同じものを入れてね。コードはこの端末の中にだけ保存されて、LINEを読むときだけ Firebase に送られます。</p>
       <form class="add-form" id="lineCodeForm" style="margin-top:12px">
@@ -1461,15 +1680,17 @@
       </form>
       <p class="note" id="lineCodeStatus" style="margin-top:8px"></p>
     </div>
-    <div class="card">
+<div class="card">
       <h2>このアプリについて</h2>
-      <p class="note">バージョン <span id="appVersion">v.1.7.4</span></p>
+      <p class="note">アプリ名：毎日ダッシュボード</p>
+      <p class="note" style="margin-top:6px">バージョン <span id="appVersion">v.1.9.1</span></p>
       <p class="note" style="margin-top:6px">メニューは、画面のどこでも下から上にスライドすると出ます。</p>
     </div>
-    <div class="card">
+<div class="card">
       <h2>ホーム画面への追加</h2>
       <p class="note">iPadのSafariでこのページを開いて、<strong>共有ボタン → 「ホーム画面に追加」</strong>を押すと、アプリのようにホーム画面から開けるようになります。</p>
       <p class="note" style="margin-top:10px">設定や予定は、この端末（iPad）の中だけに保存されます。インターネットに送られることはありません。</p>
+    </div>
     </div>
   </section>
 </div>
@@ -1477,7 +1698,9 @@
 <!-- ============ フローティングメニュー（普段は非表示・どこでも上スワイプで表示） ============ -->
 <div class="menu-handle" id="menuHandle" aria-hidden="true"></div>
 <div class="float-menu" id="floatMenu" aria-label="メニュー">
+  <button type="button" class="float-menu-arrow" id="floatMenuPrev" aria-label="メニューの前のページ">‹</button>
   <div class="float-menu-inner" id="floatMenuInner"></div>
+  <button type="button" class="float-menu-arrow" id="floatMenuNext" aria-label="メニューの次のページ">›</button>
   <button type="button" class="float-menu-close" id="floatMenuClose" aria-label="メニューを閉じる">×</button>
 </div>
 
@@ -1554,13 +1777,13 @@ var WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 
 /* ================= 保存 ================= */
 var LS = { settings: "ed_settings", events: "ed_events", reminders: "ed_reminders", schedule: "ed_schedule_by_date", checklistCustom: "ed_checklist_custom", checklistState: "ed_checklist_state", checklistHidden: "ed_checklist_hidden", memo: "ed_memo", trash: "ed_trash" };
-var APP_VERSION = "v.1.8.4";   /* バージョン（設定タブに表示します） */
+var APP_VERSION = "v.1.9.1";   /* バージョン（設定タブに表示します） */
 var TAB_DEFS = [
   { id: "home", label: "ホーム", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 11l9-8 9 8'/><path d='M5 10v10h14V10'/></svg>" },
   { id: "school", label: "学校", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20V8l8-5 8 5v12'/><path d='M2 20h20'/><path d='M10 20v-5h4v5'/></svg>" },
   { id: "events", label: "予定", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><rect x='3' y='5' width='18' height='16' rx='3'/><path d='M3 10h18M8 3v4M16 3v4'/><path d='M8 14h3'/></svg>" },
   { id: "reminders", label: "リマインダー", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9'/><path d='M10 20a2.2 2.2 0 0 0 4 0'/></svg>" },
-  { id: "weather", label: "天気", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><circle cx='9' cy='9' r='3.4'/><path d='M9 2.8v1.6M2.8 9h1.6M4.6 4.6l1.1 1.1M10.5 21a4.8 4.8 0 0 1-.4-9.58 5.8 5.8 0 0 1 11.2 1.28A4 4 0 0 1 20 21z'/></svg>" },
+  { id: "weather", label: "天気", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><g transform='translate(2.6,2.4) scale(0.8)' stroke-width='2.5'><circle cx='9' cy='9' r='3.4'/><path d='M9 2.8v1.6M2.8 9h1.6M4.6 4.6l1.1 1.1M10.5 21a4.8 4.8 0 0 1-.4-9.58 5.8 5.8 0 0 1 11.2 1.28A4 4 0 0 1 20 21z'/></g></svg>" },
   { id: "checklist", label: "持ち物", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='4' y='3.5' width='16' height='17' rx='3'/><path d='M8.5 12.5l2.4 2.4 4.6-5'/></svg>" },
   { id: "timer", label: "タイマー", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><circle cx='12' cy='13.5' r='7.5'/><path d='M12 9.5v4l2.6 1.8M9.5 2.8h5'/></svg>" },
   { id: "memo", label: "メモ", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 3.5h14v17H5z'/><path d='M8.5 8h7M8.5 12h7M8.5 16h4.5'/></svg>" },
@@ -1606,6 +1829,7 @@ if (!/^\d{2}:\d{2}$/.test(settings.nightEnd || "")) settings.nightEnd = "06:00";
 if (typeof settings.nightBrightness !== "number" || settings.nightBrightness < 20 || settings.nightBrightness > 100) settings.nightBrightness = 60;
 if (typeof settings.lineCode !== "string") settings.lineCode = "";   /* LINEのペアリングコード（この端末の中だけに保存） */
 if (typeof settings.lineGroupByChat !== "boolean") settings.lineGroupByChat = true;   /* LINEをトークごとにまとめて表示するか */
+if (typeof settings.highContrast !== "boolean") settings.highContrast = false;   /* 高コントラスト表示（反射対策：全カードを濃色＋白文字にする） */
 
 var checklistCustom = loadJSON(LS.checklistCustom, []);
 if (!Array.isArray(checklistCustom)) checklistCustom = [];
@@ -1712,6 +1936,35 @@ function tabEnabled(id) {
   if (id === "home" || id === "settings") return true;
   return settings.tabs[id] !== false;
 }
+var menuPage = 0;
+function menuPerPage() {
+  var avail = Math.min(1060, window.innerWidth - 24) - 200;   /* 矢印2つ・閉じるボタン・余白の分 */
+  return Math.max(3, Math.min(12, Math.floor(avail / 74)));
+}
+function renderMenuPage() {
+  var bar = $("floatMenuInner");
+  if (!bar) return;
+  var btns = Array.prototype.slice.call(bar.children);
+  var per = menuPerPage();
+  var pages = Math.max(1, Math.ceil(btns.length / per));
+  if (menuPage > pages - 1) menuPage = pages - 1;
+  if (menuPage < 0) menuPage = 0;
+  btns.forEach(function (b, i) {
+    b.style.display = (Math.floor(i / per) === menuPage) ? "" : "none";
+  });
+  var prev = $("floatMenuPrev"), next = $("floatMenuNext");
+  if (prev) { prev.disabled = menuPage <= 0; prev.style.opacity = menuPage <= 0 ? ".35" : ""; }
+  if (next) { next.disabled = menuPage >= pages - 1; next.style.opacity = menuPage >= pages - 1 ? ".35" : ""; }
+}
+function menuGoToTab(id) {
+  var bar = $("floatMenuInner");
+  if (!bar) return;
+  var btns = Array.prototype.slice.call(bar.children);
+  for (var i = 0; i < btns.length; i++) {
+    if (btns[i].getAttribute("data-tab") === id) { menuPage = Math.floor(i / menuPerPage()); break; }
+  }
+  renderMenuPage();
+}
 function buildNav() {
   var bar = $("floatMenuInner");
   bar.innerHTML = "";
@@ -1733,6 +1986,7 @@ function buildNav() {
     btn.addEventListener("click", function () { showTab(t.id); });
     bar.appendChild(btn);
   });
+  renderMenuPage();
   if (typeof updateLineIndicators === "function") updateLineIndicators();
 }
 function showTab(id) {
@@ -1746,6 +2000,7 @@ function showTab(id) {
       b.classList.toggle("active", b.getAttribute("data-tab") === id);
     }
   });
+  menuGoToTab(id);
   hideFloatMenu();
   if (id !== "mirror") stopMirror();
   if (id === "line") initLine();
@@ -1755,6 +2010,7 @@ function showTab(id) {
 /* 普段は隠れているフローティングメニュー（下から上に少しスワイプすると ふわっと出てきます） */
 var floatMenuTimer = null;
 function showFloatMenu() {
+  renderMenuPage();
   $("floatMenu").classList.add("open");
   resetFloatMenuTimer();
 }
@@ -1768,6 +2024,13 @@ function resetFloatMenuTimer() {
   floatMenuTimer = setTimeout(hideFloatMenu, 6000);
 }
 $("floatMenuClose").addEventListener("click", hideFloatMenu);
+$("floatMenuPrev").addEventListener("click", function () { if (menuPage > 0) { menuPage--; renderMenuPage(); } resetFloatMenuTimer(); });
+$("floatMenuNext").addEventListener("click", function () { menuPage++; renderMenuPage(); resetFloatMenuTimer(); });
+var menuResizeTimer = null;
+window.addEventListener("resize", function () {
+  if (menuResizeTimer) clearTimeout(menuResizeTimer);
+  menuResizeTimer = setTimeout(renderMenuPage, 150);
+});
 $("floatMenu").addEventListener("pointerdown", resetFloatMenuTimer);
 $("menuHandle").addEventListener("click", showFloatMenu);
 /* 画面のどこでも、下から上へのスワイプでメニューを出す
@@ -1815,6 +2078,32 @@ document.addEventListener("mouseup", function (e) {
   mouseSwipe = null;
   if (start) judgeSwipeUp(start, e.clientX, e.clientY);
 });
+
+/* タブの中のサブページ切り替え（.subpage のラベルからボタンを自動で作ります） */
+function initSubpages() {
+  document.querySelectorAll(".tab-page").forEach(function (page) {
+    var subs = Array.prototype.slice.call(page.querySelectorAll(":scope > .subpage"));
+    if (!subs.length) return;
+    var nav = document.createElement("div");
+    nav.className = "sub-pager";
+    subs.forEach(function (s, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = s.getAttribute("data-label") || ("ページ" + (i + 1));
+      if (i === 0) { b.classList.add("active"); s.classList.add("on"); }
+      b.addEventListener("click", function () {
+        subs.forEach(function (x) { x.classList.remove("on"); });
+        nav.querySelectorAll("button").forEach(function (x) { x.classList.remove("active"); });
+        s.classList.add("on");
+        b.classList.add("active");
+        if (typeof scheduleAdapt === "function") scheduleAdapt();
+      });
+      nav.appendChild(b);
+    });
+    page.insertBefore(nav, page.firstChild);
+  });
+}
+initSubpages();
 
 /* 設定：タブの表示チェック */
 function renderTabVis() {
@@ -2052,6 +2341,16 @@ $("nightAutoToggle").addEventListener("change", function () {
   saveJSON(LS.settings, settings);
   if (!settings.nightAuto && nightActive && nightAutoEntered) exitNightMode(false);
   checkNightMode();
+});
+$("hcToggle").addEventListener("change", function () {
+  settings.highContrast = $("hcToggle").checked;
+  saveJSON(LS.settings, settings);
+  applySettings();
+  if (settings.highContrast) {
+    clearAdaptClasses();   /* 適応コントラストの付け替えを消して、濃色＋白文字に統一する */
+  } else {
+    scheduleAdapt();       /* 戻したら、背景に合わせた文字色の判定をやり直す */
+  }
 });
 $("nightTimeForm").addEventListener("submit", function (e) {
   e.preventDefault();
@@ -2434,6 +2733,9 @@ function applySettings() {
   if (verEl) verEl.textContent = APP_VERSION;
   var naT = $("nightAutoToggle");
   if (naT) naT.checked = !!settings.nightAuto;
+  document.documentElement.classList.toggle("hc-on", !!settings.highContrast);
+  var hcT = $("hcToggle");
+  if (hcT) hcT.checked = !!settings.highContrast;
   var nsI = $("nightStartInput");
   if (nsI) nsI.value = settings.nightStart;
   var neI = $("nightEndInput");
@@ -2619,6 +2921,7 @@ function currentBgSource() {
   return null;
 }
 function computeAdapt() {
+  if (settings.highContrast) return;   /* 高コントラスト表示中は、カードは常に濃色＋白文字（適応判定をしない） */
   var srcBg = currentBgSource();
   if (!srcBg) return;
   var iw = srcBg.w, ih = srcBg.h;
@@ -4473,7 +4776,7 @@ var FIREBASE_CONFIG = {
   messagingSenderId: "579819210756",
   appId: "1:579819210756:web:7eba19a9d4c2ac7697cd51"
 };
-var lineState = { started: false, loading: false, silentLoad: false, loadFailed: false, authChecked: false, count: null, mod: null, auth: null, db: null, user: null, unsub: null, subscribedCode: null, lastDocs: [], deletingAll: false };
+var lineState = { started: false, loading: false, silentLoad: false, loadFailed: false, authChecked: false, count: null, mod: null, auth: null, db: null, user: null, unsub: null, subscribedCode: null, lastDocs: [], deletingAll: false, page: 0, pageKey: "" };
 
 function lineSetStatus(msg) { var el = $("lineStatus"); if (el) el.textContent = msg || ""; }
 function lineSetAuthMsg(msg) { var el = $("lineAuthMsg"); if (el) el.textContent = msg || ""; }
@@ -4701,9 +5004,24 @@ function renderLineMsgs(docs, errMsg) {
   }
   var code = (settings.lineCode || "").trim();
   syncLineViewSeg();
-  if (settings.lineGroupByChat && docs.length) {
+  /* ページ送り：1ページに6件まで。メッセージの顔ぶれが変わったら先頭ページに戻します */
+  var LINE_PAGE_SIZE = 6;
+  var pageKey = docs.length + ":" + (docs[0] ? docs[0].id : "") + ":" + (settings.lineGroupByChat ? "g" : "t");
+  if (lineState.pageKey !== pageKey) { lineState.pageKey = pageKey; lineState.page = 0; }
+  var totalPages = Math.max(1, Math.ceil(docs.length / LINE_PAGE_SIZE));
+  if (lineState.page > totalPages - 1) lineState.page = totalPages - 1;
+  if (lineState.page < 0) lineState.page = 0;
+  var pageDocs = docs.slice(lineState.page * LINE_PAGE_SIZE, lineState.page * LINE_PAGE_SIZE + LINE_PAGE_SIZE);
+  var pager = $("linePager");
+  if (pager) {
+    pager.style.display = docs.length > LINE_PAGE_SIZE ? "flex" : "none";
+    $("linePageInfo").textContent = (lineState.page + 1) + " / " + totalPages + " ページ";
+    $("linePagePrev").disabled = lineState.page <= 0;
+    $("linePageNext").disabled = lineState.page >= totalPages - 1;
+  }
+  if (settings.lineGroupByChat && pageDocs.length) {
     /* トークごと表示：トーク名の見出し＋件数＋一番新しい時刻を出して、その下にメッセージを並べます */
-    lineGroupDocs(docs).forEach(function (g) {
+    lineGroupDocs(pageDocs).forEach(function (g) {
       var head = document.createElement("li");
       head.className = "line-group-head";
       var nm = document.createElement("span");
@@ -4720,7 +5038,7 @@ function renderLineMsgs(docs, errMsg) {
     });
   } else {
     /* 時間順表示：今までどおりの1列のリストです */
-    docs.forEach(function (doc) { list.appendChild(lineMsgLi(doc, code, true)); });
+    pageDocs.forEach(function (doc) { list.appendChild(lineMsgLi(doc, code, true)); });
   }
   updateLineIndicators();
 }
@@ -4788,6 +5106,12 @@ $("lineLogoutBtn").addEventListener("click", function () {
 });
 $("lineGoSettingsBtn").addEventListener("click", function () { showTab("settings"); });
 /* LINEの表示切り替え（トークごと／時間順）。選んだ表示は設定に保存します */
+$("linePagePrev").addEventListener("click", function () {
+  if (lineState.page > 0) { lineState.page--; renderLineMsgs(lineState.lastDocs, null); }
+});
+$("linePageNext").addEventListener("click", function () {
+  lineState.page++; renderLineMsgs(lineState.lastDocs, null);
+});
 bindSeg($("lineViewSeg"), function (btn) {
   settings.lineGroupByChat = btn.getAttribute("data-lineview") === "group";
   saveJSON(LS.settings, settings);
