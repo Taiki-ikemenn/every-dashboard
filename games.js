@@ -56,6 +56,9 @@
     ".gm-flag{width:120px;text-align:center;font-weight:800}",
     ".gm-flag .pole{font-size:3rem;line-height:1.2}",
     ".gm-note{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:2.2rem;line-height:1}",
+    ".gm-ic{width:1em;height:1em;vertical-align:-0.12em}",
+    ".gm-target .gm-ic{display:block}",
+    ".gm-hole .gm-ic{display:block;margin:0 auto}",
     "@media (max-width:560px){.gm-area{height:300px}.gm-target{font-size:2.3rem}}"
   ].join("\n");
   var styleEl = document.createElement("style");
@@ -84,6 +87,106 @@
     return a;
   }
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  /* ---------- 絵文字の代わりに使う描画アイコン（線画SVG） ---------- */
+  var ICON_PATHS = {
+    mole: '<circle cx="6.8" cy="6.8" r="2.3"/><circle cx="17.2" cy="6.8" r="2.3"/><circle cx="12" cy="12.5" r="7.6"/><circle cx="9.4" cy="11.4" r=".6" fill="currentColor" stroke="none"/><circle cx="14.6" cy="11.4" r=".6" fill="currentColor" stroke="none"/><ellipse cx="12" cy="14.6" rx="2.3" ry="1.7"/><path d="M10.7 17.4c.8.6 1.8.6 2.6 0"/>',
+    tap: '<circle cx="12" cy="12" r="3.4"/><path d="M12 2.6a9.4 9.4 0 0 1 9.4 9.4M12 6a6 6 0 0 1 6 6M12 2.6A9.4 9.4 0 0 0 2.6 12M12 6a6 6 0 0 0-6 6"/>',
+    balloon: '<path d="M12 2.8a5.6 6.6 0 0 1 5.6 6.6c0 3.5-2.7 5.8-5.6 5.8s-5.6-2.3-5.6-5.8A5.6 6.6 0 0 1 12 2.8z" fill="currentColor" fill-opacity=".75"/><path d="M10.9 15.5h2.2L12 17.2z"/><path d="M12 17.2c-1.1 1.3 1.1 2 0 3.3"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.4" fill="currentColor" fill-opacity=".3" stroke="none"/><circle cx="12" cy="12" r="5.4"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/>',
+    fish: '<path d="M3 12c2.5-3.6 5.6-5.4 9.2-5.4 3 0 5.8 1.7 8.8 5.4-3 3.7-5.8 5.4-8.8 5.4C8.6 17.4 5.5 15.6 3 12z"/><circle cx="16.4" cy="10.7" r=".7" fill="currentColor" stroke="none"/><path d="M13.8 7.6c1 2.7 1 6.1 0 8.8"/>',
+    fish2: '<path d="M3 12c2.5-3.6 5.6-5.4 9.2-5.4 3 0 5.8 1.7 8.8 5.4-3 3.7-5.8 5.4-8.8 5.4C8.6 17.4 5.5 15.6 3 12z"/><circle cx="17" cy="10.7" r=".7" fill="currentColor" stroke="none"/><path d="M9.5 7.4c1.1 2.9 1.1 6.3 0 9.2M12.8 6.9c1.1 3.2 1.1 7 0 10.2"/>',
+    squid: '<path d="M12 2.8c3.2 3.2 4.8 6.8 4.8 10.7H7.2C7.2 9.6 8.8 6 12 2.8z"/><circle cx="10" cy="10" r=".6" fill="currentColor" stroke="none"/><circle cx="14" cy="10" r=".6" fill="currentColor" stroke="none"/><path d="M8.2 16.8c-.9 1.4-.9 2.8 0 4.2M12 16.8v4.2M15.8 16.8c.9 1.4.9 2.8 0 4.2"/>',
+    octopus: '<path d="M5.5 13.5a6.5 6.5 0 0 1 13 0z"/><circle cx="9.8" cy="10.4" r=".6" fill="currentColor" stroke="none"/><circle cx="14.2" cy="10.4" r=".6" fill="currentColor" stroke="none"/><path d="M6.8 16.6c-1 1.5 1 2.4 0 4M10.3 17c-1 1.5 1 2.4 0 4M13.7 17c-1 1.5 1 2.4 0 4M17.2 16.6c-1 1.5 1 2.4 0 4"/>',
+    puffer: '<circle cx="11" cy="12" r="6.4"/><path d="M16.8 9.6 20.8 7.2v9.6l-4-2.4M11 5.6V3.6M6.6 7.2 5.2 5.4M4.8 12H2.8M6.6 16.8l-1.4 1.8M11 18.4v2"/><circle cx="8.8" cy="10.4" r=".6" fill="currentColor" stroke="none"/><path d="M7.4 14.6c1 .8 2.4.8 3.4 0"/>',
+    shark: '<path d="M2.6 13.2c3-4.6 6.9-7 11.2-7 3 0 5.6 1.6 7.6 4.8-2 3.2-4.6 4.8-7.6 4.8-1.6 0-3.1-.3-4.6-1M10 6.4c.5-2 1.8-3.4 3.6-4.2-.1 1.6 0 3 .4 4.4"/><circle cx="16.6" cy="10.6" r=".6" fill="currentColor" stroke="none"/><path d="M14.2 8.2c.8 1.9.8 4.1 0 6"/>',
+    butterfly: '<path d="M11.2 10.2C8.4 5.8 4.6 4.6 3.6 7c-.8 2 1 3.9 3.6 4.3-2 .9-3.2 2.9-2.3 4.5.9 1.6 3.5.9 6.3-1.7M12.8 10.2c2.8-4.4 6.6-5.6 7.6-3.2.8 2-1 3.9-3.6 4.3 2 .9 3.2 2.9 2.3 4.5-.9 1.6-3.5.9-6.3-1.7"/><path d="M12 8.2V18M12 8.2 9.6 4.8M12 8.2l2.4-3.4"/>',
+    ladybug: '<circle cx="12" cy="13" r="7.4"/><path d="M12 5.6v14.8M5.2 10.2a10.5 10.5 0 0 1 13.6 0"/><circle cx="9" cy="11" r=".7" fill="currentColor" stroke="none"/><circle cx="15" cy="11" r=".7" fill="currentColor" stroke="none"/><circle cx="9.2" cy="16" r=".7" fill="currentColor" stroke="none"/><circle cx="14.8" cy="16" r=".7" fill="currentColor" stroke="none"/>',
+    caterpillar: '<circle cx="5.2" cy="14.5" r="2.9"/><circle cx="10.8" cy="15.8" r="3.3"/><circle cx="16.6" cy="14.8" r="3.1"/><circle cx="20" cy="10.8" r="2.5"/><path d="M19.2 8.6 17.8 5.8M21.4 8.8l.9-2.9"/>',
+    bee: '<ellipse cx="11" cy="13.5" rx="6.8" ry="5.4"/><path d="M8.8 8.9c.8 3 .8 6.2 0 9.2M13.2 8.3c.9 3.4.9 7 0 10.4"/><ellipse cx="14.8" cy="5.8" rx="3.4" ry="2.3"/><path d="M17.8 13.5h3.4"/>',
+    beetle: '<ellipse cx="12" cy="13" rx="5.8" ry="7.4"/><path d="M12 5.6v14.8M6.6 9.8 3.6 7.2M6.2 13H3M6.6 16.2l-3 2.6M17.4 9.8l3-2.6M17.8 13H21M17.4 16.2l3 2.6M9.6 6 8.2 3.6M14.4 6l1.4-2.4"/>',
+    ant: '<circle cx="4.6" cy="12" r="2.2"/><circle cx="10.2" cy="12" r="2.6"/><ellipse cx="17.2" cy="12" rx="3.9" ry="3"/><path d="M9.8 14.3 8.2 18.8M12.8 14.3l1 4.5M9.4 9.9 7.6 5.8M12.4 9.9l.6-4.1M3.8 10.2 2.4 7.4"/>',
+    gem: '<path d="M7 4h10l3.5 5L12 20 3.5 9z"/><path d="M3.5 9h17M12 20 8.6 9 10 4M12 20 15.4 9 14 4"/>',
+    torii: '<path d="M3 5.6c5 1.3 13 1.3 18 0M5.4 10.2h13.2M8.4 10.2V20.6M15.6 10.2V20.6M12 6.6v3.6"/>',
+    omikuji: '<path d="M8.5 10.5h7l-.8 10h-5.4z"/><path d="M10.3 10.5 8.8 3.8M12 10.5V3M13.7 10.5l1.5-6.7"/><path d="M8.9 14.6h6.2"/>',
+    wheel: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6M5.6 5.6l4.2 4.2M14.2 14.2l4.2 4.2M18.4 5.6l-4.2 4.2M9.8 14.2l-4.2 4.2"/>',
+    dice: '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.4" cy="8.4" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.6" cy="8.4" r="1.3" fill="currentColor" stroke="none"/><circle cx="8.4" cy="15.6" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.6" cy="15.6" r="1.3" fill="currentColor" stroke="none"/>',
+    grid: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/>',
+    cards: '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="12" r="3.2"/>',
+    cardback: '<circle cx="7" cy="7" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="7" r="1.2" fill="currentColor" stroke="none"/><circle cx="17" cy="7" r="1.2" fill="currentColor" stroke="none"/><circle cx="7" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="17" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="7" cy="17" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="17" r="1.2" fill="currentColor" stroke="none"/><circle cx="17" cy="17" r="1.2" fill="currentColor" stroke="none"/>',
+    crystal: '<circle cx="12" cy="13" r="6.4"/><path d="M6.8 20.4h10.4M12 6.6V4.8M9.8 3.4h4.4"/><path d="M18.6 3.6l.5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5-1.5-.5 1.5-.5z"/>',
+    car: '<path d="M4.2 15.8 5.7 9.9a2 2 0 0 1 2-1.5h8.6a2 2 0 0 1 2 1.5l1.5 5.9M3.4 15.8h17.2M3.4 15.8v3.4M20.6 15.8v3.4"/><circle cx="7.4" cy="19.4" r="1.8"/><circle cx="16.6" cy="19.4" r="1.8"/><path d="M9.2 19.4h5.6M6.4 12.6h3.2M14.4 12.6h3.2"/>',
+    search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 21 21"/>',
+    pads: '<rect x="3.5" y="3.5" width="8" height="8" rx="2.5"/><rect x="12.5" y="3.5" width="8" height="8" rx="2.5"/><rect x="3.5" y="12.5" width="8" height="8" rx="2.5"/><rect x="12.5" y="12.5" width="8" height="8" rx="2.5"/>',
+    clock: '<circle cx="12" cy="13" r="7.4"/><path d="M12 9.6V13l2.4 2M9.6 2.8h4.8M12 2.8v2.8"/>',
+    snake: '<path d="M3 18.5c3.5 0 3.5-3.2 7-3.2s3.5 3.2 7 3.2c1.6 0 2.8-.6 3.4-1.6"/><circle cx="17.8" cy="8.8" r="3.4"/><circle cx="18.9" cy="7.9" r=".55" fill="currentColor" stroke="none"/><path d="M20.8 10.4 22.6 11M20.8 10.4l1.9-.7"/>',
+    bricks: '<rect x="3.5" y="5" width="17" height="14"/><path d="M3.5 9.7h17M3.5 14.3h17M9 5v4.7M15 5v4.7M6.2 9.7v4.6M12.3 9.7v4.6M18 9.7v4.6M9 14.3V19M15 14.3V19"/>',
+    pong: '<circle cx="10" cy="10" r="6.6"/><path d="M14.6 14.6 20.2 20.2"/>',
+    blocks: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM8.5 13h7v7h-7z"/>',
+    mine: '<circle cx="12" cy="12" r="5.4"/><path d="M12 2.8v3.4M12 17.8v3.4M2.8 12h3.4M17.8 12h3.4M5.5 5.5l2.4 2.4M16.1 16.1l2.4 2.4M18.5 5.5l-2.4 2.4M7.9 16.1l-2.4 2.4"/><circle cx="9.9" cy="9.9" r="1.3" fill="currentColor" stroke="none"/>',
+    flagcell: '<path d="M7 21V4"/><path d="M7 5h10.5L15 8.2l2.5 3.2H7z" fill="currentColor" stroke="none"/>',
+    maze: '<path d="M20.5 12h-8.5V5.5H5.5v13h13V11H12"/>',
+    picture: '<rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18.6 10 12.6l3.5 3.5 2.5-2.5 4.4 5"/>',
+    disc: '<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="3.4"/>',
+    flag: '<path d="M6 21.5V2.8"/><path d="M6 3.6h11.5L15 7l2.5 3.4H6"/>',
+    rock: '<path d="M5.6 12.6a6.4 5.8 0 0 1 12.8 0v2.9A5.6 5.6 0 0 1 12.8 21h-1.6a5.6 5.6 0 0 1-5.6-5.5z"/><path d="M9.2 7.8v3.2M12.4 7.1v3.4M15.6 7.8v3.2"/>',
+    scissors: '<circle cx="6" cy="17.4" r="2.7"/><circle cx="6" cy="6.6" r="2.7"/><path d="M8.3 8.4 19.6 15.6M8.3 15.6 19.6 8.4"/>',
+    paper: '<path d="M8.6 20.6c-2-.7-3.1-2.5-3.1-4.9v-4.4a1.7 1.7 0 0 1 3.4 0V6.2a1.9 1.9 0 0 1 3.8 0V4.7a1.9 1.9 0 0 1 3.8 0v1.5a1.9 1.9 0 0 1 3.8 0v5.1a1.7 1.7 0 0 1 3.4 0v3.4c0 3.5-2.7 6.3-6.8 6.3-1.8 0-3.5-.1-4.3-.4z"/>',
+    bell: '<path d="M6.2 16.4v-4.9a5.8 5.8 0 0 1 11.6 0v4.9l1.3 2.7H4.9z"/><path d="M10.2 21a2 2 0 0 0 3.6 0"/>',
+    pencil: '<path d="M4.6 19.4 5.7 15 16.9 3.8a1.9 1.9 0 0 1 2.7 0l.6.6a1.9 1.9 0 0 1 0 2.7L9 18.3z"/><path d="M14.9 5.9l3.3 3.3"/>',
+    palette: '<path d="M12 3.6a8.4 8.4 0 1 0 0 16.8c1.3 0 2-.8 2-1.8 0-1.3-1.1-1.8-1.1-3 0-1 .8-1.7 1.9-1.7h2.1a4.4 4.4 0 0 0 4.4-4.4C21.2 5.8 17 3.6 12 3.6z"/><circle cx="7.8" cy="10.2" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="7.2" r="1.2" fill="currentColor" stroke="none"/><circle cx="16.2" cy="10.2" r="1.2" fill="currentColor" stroke="none"/>',
+    piano: '<rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M8.4 4v16M12 4v16M15.6 4v16"/><path d="M6.9 4v6.5M10.5 4v6.5M14.1 4v6.5M17.7 4v6.5" stroke-width="2.6"/>',
+    drum: '<ellipse cx="12" cy="6.4" rx="8" ry="3"/><path d="M4 6.4v10c0 1.7 3.6 3 8 3s8-1.3 8-3v-10"/><path d="M4.4 11.4 12 14.8l7.6-3.4M4.4 15.9 12 12.5l7.6 3.4"/>',
+    rainbow: '<path d="M4 19a8 8 0 0 1 16 0"/><path d="M7.4 19a4.6 4.6 0 0 1 9.2 0"/><path d="M2.4 19h19.2"/>',
+    stone: '<path d="M4 16.6 6.1 10.2 11.6 6.6l6.3 1.9 2.4 4.9-1.1 3.7a3 3 0 0 1-2.9 2.2H7.2A3.2 3.2 0 0 1 4 16.6z" fill="currentColor" fill-opacity=".3"/>',
+    mappin: '<path d="M12 21.2S5.8 15.6 5.8 10.8a6.2 6.2 0 0 1 12.4 0c0 4.8-6.2 10.4-6.2 10.4z"/><circle cx="12" cy="10.8" r="2.3"/>',
+    pin: '<path d="M12 2.8c1.3 0 2.2.9 2.2 2.1 0 1.4-.7 2.2-1.1 3.3-.5 1.2-.8 2.4-.4 3.7.5 1.4 1.7 2.9 1.7 4.8 0 1.9-1.1 3.4-2.4 3.4s-2.4-1.5-2.4-3.4c0-1.9 1.2-3.4 1.7-4.8.4-1.3.1-2.5-.4-3.7C10.5 7.1 9.8 6.3 9.8 4.9c0-1.2.9-2.1 2.2-2.1z" fill="#ffffff"/><path d="M10.2 8.3c1.1.5 2.5.5 3.6 0M10.4 10.5c1 .4 2.2.4 3.2 0" stroke="#e53935" fill="none"/>'
+  };
+  /* 文字で表すアイコン（SVGのテキストとして描く） */
+  var TEXT_ICONS = { num: "123", kanji: "漢", abc: "A", hira: "あ", question: "？", marubatsu: "○×", calc: "×" };
+  function icon(name, color) {
+    var style = color ? ' style="color:' + color + '"' : "";
+    if (TEXT_ICONS[name]) {
+      var t = TEXT_ICONS[name];
+      var fs = t.length >= 3 ? 8 : (t.length === 2 ? 10.5 : 13.5);
+      return '<svg class="gm-ic" viewBox="0 0 24 24"' + style + ' aria-hidden="true"><text x="12" y="' + (12 + fs * 0.36) + '" text-anchor="middle" font-size="' + fs + '" font-weight="800" fill="currentColor">' + t + '</text></svg>';
+    }
+    return '<svg class="gm-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"' + style + ' aria-hidden="true">' + (ICON_PATHS[name] || "") + '</svg>';
+  }
+  /* 塗りつぶしの形アイコン（図形探し・神経衰弱・間違い探し用） */
+  var SHAPE_PATHS = {
+    circle: '<circle cx="12" cy="12" r="8.4"/>',
+    square: '<rect x="4.2" y="4.2" width="15.6" height="15.6" rx="2"/>',
+    triangle: '<path d="M12 4.2 20.8 19.5H3.2z"/>',
+    diamond: '<path d="M12 3.4 20 12l-8 8.6L4 12z"/>',
+    star: '<path d="M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.5l6-.8z"/>',
+    heart: '<path d="M12 20.4S4.2 15.2 4.2 9.9C4.2 7 6.3 5.1 8.6 5.1c1.4 0 2.7.7 3.4 1.7.7-1 2-1.7 3.4-1.7 2.3 0 4.4 1.9 4.4 4.8 0 5.3-7.8 10.5-7.8 10.5z"/>',
+    crescent: '<path d="M19.8 15.4A8.4 8.4 0 1 1 8.6 4.2a6.8 6.8 0 0 0 11.2 11.2z"/>',
+    flower: '<circle cx="12" cy="6.4" r="3.5"/><circle cx="17.3" cy="10.2" r="3.5"/><circle cx="15.3" cy="16.2" r="3.5"/><circle cx="8.7" cy="16.2" r="3.5"/><circle cx="6.7" cy="10.2" r="3.5"/><circle cx="12" cy="11.3" r="2.5" fill="#fff3c4" stroke="none"/>'
+  };
+  function shapeSvg(shape, color) {
+    return '<svg class="gm-ic" viewBox="0 0 24 24" fill="' + color + '" stroke="rgba(0,0,0,.28)" stroke-width="1" stroke-linejoin="round" aria-hidden="true">' + (SHAPE_PATHS[shape] || "") + '</svg>';
+  }
+  /* サイコロの目（ピップを描く） */
+  var DIE_PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+  function dieSvg(n) {
+    var dots = "";
+    DIE_PIPS[n].forEach(function (p) {
+      dots += '<circle cx="' + (6.6 + (p % 3) * 5.4) + '" cy="' + (6.6 + Math.floor(p / 3) * 5.4) + '" r="1.9" fill="#333"/>';
+    });
+    return '<svg class="gm-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.6" y="2.6" width="18.8" height="18.8" rx="4.5" fill="#ffffff" stroke="#777" stroke-width="1.4"/>' + dots + '</svg>';
+  }
+  /* 穴（もぐらたたき用） */
+  function holeSvg() {
+    return '<svg class="gm-ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15" rx="8.6" ry="4.8" fill="#4e342e"/><ellipse cx="12" cy="14.2" rx="6.2" ry="3.1" fill="#241610"/></svg>';
+  }
+  /* 旗（旗あげゲーム用）。color は旗の色、up は上げ下げ */
+  function flagSvg(color, up) {
+    var flag = up
+      ? '<path d="M6.5 3.8h11L15 7.2l2.5 3.4h-11z" fill="' + color + '" stroke="rgba(0,0,0,.3)" stroke-width=".8"/>'
+      : '<path d="M6.5 13.5h9.5l-2 3.2 2 3.3H6.5z" fill="' + color + '" stroke="rgba(0,0,0,.3)" stroke-width=".8"/>';
+    return '<svg class="gm-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 22V2.5" stroke="#777" stroke-width="1.8" stroke-linecap="round" fill="none"/>' + flag + '</svg>';
+  }
+
 
   /* ---------- 音（WebAudioの小さなビープ） ---------- */
   var AC = null;
@@ -181,8 +284,8 @@
 
   /* ---------- 登録と画面遷移 ---------- */
   var GAMES = [];
-  function reg(num, group, emoji, name, howto, init) {
-    GAMES.push({ num: num, group: group, emoji: emoji, name: name, howto: howto, init: init });
+  function reg(num, group, iconName, name, howto, init) {
+    GAMES.push({ num: num, group: group, icon: iconName, name: name, howto: howto, init: init });
   }
   var GROUPS = ["タップ系", "運系", "頭脳系", "定番系", "遊び系"];
   var curCtx = null, curGame = null;
@@ -199,7 +302,7 @@
     curGame = g;
     var hc = $("gameHomeCard"); if (hc) hc.style.display = "none";
     var st = $("gameStage"); if (st) st.style.display = "";
-    $("gameTitle").textContent = g.emoji + " " + g.name;
+    $("gameTitle").innerHTML = icon(g.icon) + " " + g.name;
     $("gameHowto").textContent = g.howto;
     var body = $("gameBody");
     body.innerHTML = "";
@@ -219,7 +322,8 @@
       page.appendChild(el("h3", "gm-group-title", gr));
       var grid = el("div", "gm-grid");
       gs.forEach(function (g) {
-        var b = el("button", "gm-btn", g.emoji + " " + g.name);
+        var b = el("button", "gm-btn");
+        b.innerHTML = icon(g.icon) + " " + g.name;
         b.type = "button";
         b.addEventListener("click", function () { openGame(g); });
         grid.appendChild(b);
@@ -369,29 +473,31 @@
     }
     return { hud: hud, area: area, api: api };
   }
-  function targetEl(emoji, size) {
-    var b = el("button", "gm-target", emoji);
+  function targetEl(html, size) {
+    var b = el("button", "gm-target");
+    b.innerHTML = html;
     b.type = "button";
     if (size) b.style.fontSize = size + "rem";
     return b;
   }
 
   /* 1. もぐらたたき */
-  reg(1, "タップ系", "🐹", "もぐらたたき", "穴から顔を出すモグラをタップ！30秒で何匹たたけるかな？金のモグラは3点。", function (body, ctx) {
+  reg(1, "タップ系", "mole", "もぐらたたき", "穴から顔を出すモグラをタップ！30秒で何匹たたけるかな？金のモグラは3点。", function (body, ctx) {
     var hud = mkHud(body);
     var grid = el("div", "gm-cells");
     grid.style.gridTemplateColumns = "repeat(3, 1fr)";
     var holes = [], score = 0, playing = false, active = -1, gold = false;
     for (var i = 0; i < 9; i++) {
       (function (idx) {
-        var b = el("button", "gm-hole", "🕳️");
+        var b = el("button", "gm-hole");
+        b.innerHTML = holeSvg();
         b.type = "button";
         b.addEventListener("click", function () {
           if (!playing || idx !== active) return;
           score += gold ? 3 : 1;
           hud.setScore("スコア：" + score);
           sndPop();
-          holes[active].textContent = "🕳️";
+          holes[active].innerHTML = holeSvg();
           active = -1;
         });
         holes.push(b);
@@ -412,7 +518,7 @@
       startBtn.disabled = true;
       countdown(ctx, 30, function (left) { hud.setMsg("残り " + left + " 秒"); }, function () {
         playing = false;
-        holes.forEach(function (h) { h.textContent = "🕳️"; });
+        holes.forEach(function (h) { h.innerHTML = holeSvg(); });
         var nb = setBest("mole", score);
         hud.setMsg("おわり！ " + score + " 点 " + bestText("mole", "点") + (nb && score > 0 ? " 新記録！" : ""));
         if (score > 0) sndGood();
@@ -421,16 +527,16 @@
       });
       ctx.every(720, function () {
         if (!playing) return;
-        if (active >= 0) holes[active].textContent = "🕳️";
+        if (active >= 0) holes[active].innerHTML = holeSvg();
         active = rnd(9);
         gold = Math.random() < 0.12;
-        holes[active].textContent = gold ? "🌟" : "🐹";
+        holes[active].innerHTML = icon("mole", gold ? "#f0a500" : "#795548");
       });
     }
   });
 
   /* 3. 連打ゲーム */
-  reg(3, "タップ系", "👆", "連打ゲーム", "10秒間で大きなボタンを何回押せるか挑戦！", function (body, ctx) {
+  reg(3, "タップ系", "tap", "連打ゲーム", "10秒間で大きなボタンを何回押せるか挑戦！", function (body, ctx) {
     var hud = mkHud(body);
     var count = 0, playing = false, started = false;
     var big = btn("押して！", "", function () {
@@ -471,12 +577,12 @@
   });
 
   /* 4. 風船割り */
-  reg(4, "タップ系", "🎈", "風船割り", "上に浮かんでいく風船を割ろう。30秒間。", function (body, ctx) {
+  reg(4, "タップ系", "balloon", "風船割り", "上に浮かんでいく風船を割ろう。30秒間。", function (body, ctx) {
     fieldGame(body, ctx, {
       bestId: "balloon", duration: 30, spawnMs: 650, max: 9, initial: 3,
       create: function (area, api) {
         var W = area.clientWidth || 320, H = area.clientHeight || 340;
-        var b = targetEl("🎈", 2.3 + Math.random() * 0.9);
+        var b = targetEl(icon("balloon", pick(["#e53935", "#1e88e5", "#43a047", "#fb8c00", "#8e24aa", "#ec407a"])), 2.3 + Math.random() * 0.9);
         var x = 10 + Math.random() * (W - 80), y = H - 10;
         var sp = 1.1 + Math.random() * 1.5;
         b.style.left = x + "px"; b.style.top = y + "px";
@@ -499,13 +605,13 @@
   });
 
   /* 5. 的当て */
-  reg(5, "タップ系", "🎯", "的当て", "現れては消える的をタップ。小さい的は2点。30秒間。", function (body, ctx) {
+  reg(5, "タップ系", "target", "的当て", "現れては消える的をタップ。小さい的は2点。30秒間。", function (body, ctx) {
     fieldGame(body, ctx, {
       bestId: "target", duration: 30, spawnMs: 160, max: 1, initial: 1,
       create: function (area, api) {
         var W = area.clientWidth || 320, H = area.clientHeight || 340;
         var small = Math.random() < 0.35;
-        var b = targetEl("🎯", small ? 2.1 : 3.1);
+        var b = targetEl(icon("target", "#e53935"), small ? 2.1 : 3.1);
         var x = 8 + Math.random() * (W - 90), y = 8 + Math.random() * (H - 90);
         b.style.left = x + "px"; b.style.top = y + "px";
         area.appendChild(b);
@@ -528,10 +634,10 @@
   });
 
   /* 6. 魚つりタップ */
-  reg(6, "タップ系", "🎣", "魚つりタップ", "泳ぐ魚をタップしてつろう。サメはマイナス3点。30秒間。", function (body, ctx) {
+  reg(6, "タップ系", "fish", "魚つりタップ", "泳ぐ魚をタップしてつろう。サメはマイナス3点。30秒間。", function (body, ctx) {
     var kinds = [
-      { e: "🐟", p: 1 }, { e: "🐠", p: 2 }, { e: "🦑", p: 1 },
-      { e: "🐙", p: 2 }, { e: "🐡", p: 2 }, { e: "🦈", p: -3 }
+      { e: icon("fish", "#29b6f6"), p: 1 }, { e: icon("fish2", "#fb8c00"), p: 2 }, { e: icon("squid", "#ba68c8"), p: 1 },
+      { e: icon("octopus", "#ec407a"), p: 2 }, { e: icon("puffer", "#f0a500"), p: 2 }, { e: icon("shark", "#78909c"), p: -3 }
     ];
     fieldGame(body, ctx, {
       bestId: "fish", duration: 30, max: 6, initial: 6,
@@ -570,8 +676,8 @@
   });
 
   /* 7. 虫取りタップ */
-  reg(7, "タップ系", "🦋", "虫取りタップ", "動き回る虫をタップして捕まえよう。30秒間。", function (body, ctx) {
-    var kinds = ["🦋", "🐞", "🐛", "🐝", "🦗", "🐜"];
+  reg(7, "タップ系", "butterfly", "虫取りタップ", "動き回る虫をタップして捕まえよう。30秒間。", function (body, ctx) {
+    var kinds = [icon("butterfly", "#ab47bc"), icon("ladybug", "#e53935"), icon("caterpillar", "#43a047"), icon("bee", "#f0a500"), icon("beetle", "#6d4c41"), icon("ant", "#4e342e")];
     fieldGame(body, ctx, {
       bestId: "bug", duration: 30, max: 5, initial: 5,
       create: function (area, api) {
@@ -605,7 +711,7 @@
   });
 
   /* 8. 数並べ */
-  reg(8, "タップ系", "🔢", "数並べ", "1から25まで、順番にタップしよう。タイムを計るよ。", function (body, ctx) {
+  reg(8, "タップ系", "num", "数並べ", "1から25まで、順番にタップしよう。タイムを計るよ。", function (body, ctx) {
     var hud = mkHud(body);
     var grid = el("div", "gm-cells");
     grid.style.gridTemplateColumns = "repeat(5, 1fr)";
@@ -650,8 +756,12 @@
   });
 
   /* 9. 図形探し */
-  reg(9, "タップ系", "🔷", "図形探し", "お題の形を全部見つけてタップ。10ラウンド。", function (body, ctx) {
-    var shapes = ["🔴", "🔵", "🟢", "🟡", "⭐", "❤️", "🔶", "🔺", "🟦", "🟣", "🟠", "🌙"];
+  reg(9, "タップ系", "gem", "図形探し", "お題の形を全部見つけてタップ。10ラウンド。", function (body, ctx) {
+    var shapes = [
+      { s: "circle", c: "#e53935" }, { s: "circle", c: "#1e88e5" }, { s: "circle", c: "#43a047" }, { s: "circle", c: "#fdd835" },
+      { s: "star", c: "#f0a500" }, { s: "heart", c: "#ec407a" }, { s: "diamond", c: "#fb8c00" }, { s: "triangle", c: "#e53935" },
+      { s: "square", c: "#1e88e5" }, { s: "circle", c: "#8e24aa" }, { s: "circle", c: "#fb8c00" }, { s: "crescent", c: "#5e35b1" }
+    ];
     var hud = mkHud(body);
     var prompt = el("div", "gm-big");
     body.appendChild(prompt);
@@ -668,7 +778,7 @@
         var nb = setBest("shapehunt", Math.round(t * 10) / 10, true);
         hud.setScore("クリア！ " + fmtTime(t) + "／ミス " + mistakes + " 回");
         hud.setMsg(bestText("shapehunt", "秒") + (nb ? " 新記録！" : ""));
-        prompt.textContent = "🎉";
+        prompt.innerHTML = icon("star", "#f0a500");
         grid.innerHTML = "";
         sndGood();
         return;
@@ -676,7 +786,7 @@
       hud.setScore("ラウンド " + round + "／10　ミス " + mistakes + " 回");
       var target = pick(shapes);
       var others = shapes.filter(function (s) { return s !== target; });
-      prompt.textContent = target + " を全部さがそう";
+      prompt.innerHTML = shapeSvg(target.s, target.c) + " を全部さがそう";
       var k = 2 + rnd(3); /* 2〜4個 */
       var cells = [];
       for (var i = 0; i < 12; i++) cells.push(pick(others));
@@ -684,7 +794,8 @@
       remain = k;
       grid.innerHTML = "";
       cells.forEach(function (s) {
-        var b = el("button", "gm-cell", s);
+        var b = el("button", "gm-cell");
+        b.innerHTML = shapeSvg(s.s, s.c);
         b.type = "button";
         b.style.fontSize = "1.8rem";
         b.addEventListener("click", function () {
@@ -726,9 +837,10 @@
      ============================================================ */
 
   /* 10. おみくじ */
-  reg(10, "運系", "⛩️", "おみくじ", "ボタンを押すと今日の運勢が出るよ。", function (body, ctx) {
+  reg(10, "運系", "torii", "おみくじ", "ボタンを押すと今日の運勢が出るよ。", function (body, ctx) {
     var hud = mkHud(body);
-    var box = el("div", "gm-big", "🎋");
+    var box = el("div", "gm-big");
+    box.innerHTML = icon("omikuji", "#b08968");
     box.style.fontSize = "4rem";
     body.appendChild(box);
     var result = el("div", "gm-big", "");
@@ -748,7 +860,7 @@
     row.style.marginTop = "14px";
     var drawBtn = btn("おみくじを引く", "", function () {
       drawBtn.disabled = true;
-      box.textContent = "🎋";
+      box.innerHTML = icon("omikuji", "#b08968");
       result.textContent = "…";
       var n = 0;
       var id = ctx.every(90, function () {
@@ -772,7 +884,7 @@
   });
 
   /* 12. ルーレット */
-  reg(12, "運系", "🎡", "ルーレット", "回転するルーレットを止めて、出た数字と色を当てよう。当たれば勝ち…ではなく、出た目を楽しむゲーム。", function (body, ctx) {
+  reg(12, "運系", "wheel", "ルーレット", "回転するルーレットを止めて、出た数字と色を当てよう。当たれば勝ち…ではなく、出た目を楽しむゲーム。", function (body, ctx) {
     var hud = mkHud(body);
     var cv = el("canvas", "gm-canvas");
     cv.width = 300; cv.height = 300;
@@ -851,11 +963,11 @@
   });
 
   /* 13. サイコロ */
-  reg(13, "運系", "🎲", "サイコロ", "サイコロを振ろう。1個か2個か選べるよ。", function (body, ctx) {
+  reg(13, "運系", "dice", "サイコロ", "サイコロを振ろう。1個か2個か選べるよ。", function (body, ctx) {
     var hud = mkHud(body);
-    var faces = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
     var count = 1;
-    var disp = el("div", "gm-big", "⚀");
+    var disp = el("div", "gm-big");
+    disp.innerHTML = dieSvg(1);
     disp.style.fontSize = "5.5rem";
     body.appendChild(disp);
     var row = el("div", "btn-row");
@@ -864,7 +976,7 @@
     var cntBtn = btn("サイコロの数：1個", "ghost", function () {
       count = count === 1 ? 2 : 1;
       cntBtn.textContent = "サイコロの数：" + count + "個";
-      disp.textContent = count === 1 ? "⚀" : "⚀ ⚀";
+      disp.innerHTML = count === 1 ? dieSvg(1) : dieSvg(1) + " " + dieSvg(1);
       hud.setScore("");
     });
     var rollBtn = btn("振る", "", function () {
@@ -873,7 +985,7 @@
       var id = ctx.every(80, function () {
         var vals = [];
         for (var i = 0; i < count; i++) vals.push(1 + rnd(6));
-        disp.textContent = vals.map(function (v) { return faces[v - 1]; }).join(" ");
+        disp.innerHTML = vals.map(function (v) { return dieSvg(v); }).join(" ");
         beep(300 + rnd(200), 0.05, "square", 0.06);
         n++;
         if (n > 8) {
@@ -894,7 +1006,7 @@
   });
 
   /* 15. ビンゴマシン */
-  reg(15, "運系", "🔢", "ビンゴマシン", "番号を引くとカードに自動で印が付くよ。縦・横・斜めのどれか1列そろえばビンゴ！", function (body, ctx) {
+  reg(15, "運系", "grid", "ビンゴマシン", "番号を引くとカードに自動で印が付くよ。縦・横・斜めのどれか1列そろえばビンゴ！", function (body, ctx) {
     var hud = mkHud(body);
     var big = el("div", "gm-big", "？");
     body.appendChild(big);
@@ -923,7 +1035,8 @@
     for (var rr = 0; rr < 5; rr++) {
       cells[rr] = [];
       for (var cc = 0; cc < 5; cc++) {
-        var b = el("button", "gm-cell", card[rr][cc] === 0 ? "★" : String(card[rr][cc]));
+        var b = el("button", "gm-cell", card[rr][cc] === 0 ? "" : String(card[rr][cc]));
+        if (card[rr][cc] === 0) b.innerHTML = icon("star", "#f0a500");
         b.type = "button"; b.disabled = true;
         b.style.minHeight = "52px";
         if (card[rr][cc] === 0) b.classList.add("good");
@@ -958,7 +1071,7 @@
         var cnt = L[i].filter(function (p) { return marked(p[0], p[1]); }).length;
         if (cnt === 5) {
           bingoDone = true;
-          hud.setScore("🎉 ビンゴ！ " + drawn.length + " 回目でそろったよ");
+          hud.setScore("ビンゴ！ " + drawn.length + " 回目でそろったよ");
           sndGood(); beep(1046, 0.25, "sine", 0.14, 0.15);
           drawBtn.disabled = true;
           return;
@@ -972,7 +1085,7 @@
   });
 
   /* 16. 宝探し */
-  reg(16, "運系", "💎", "宝探し", "12マスの中に宝が3つ。5回まで開けられるよ。", function (body, ctx) {
+  reg(16, "運系", "gem", "宝探し", "12マスの中に宝が3つ。5回まで開けられるよ。", function (body, ctx) {
     var hud = mkHud(body);
     var grid = el("div", "gm-cells");
     grid.style.gridTemplateColumns = "repeat(4, 1fr)";
@@ -982,7 +1095,7 @@
     function update() { hud.setScore("宝 " + found + "／3　残り " + tries + " 回"); }
     for (var i = 0; i < 12; i++) {
       (function (idx) {
-        var b = el("button", "gm-cell", "❓");
+        var b = el("button", "gm-cell", "？");
         b.type = "button";
         b.style.minHeight = "64px";
         b.style.fontSize = "1.7rem";
@@ -991,12 +1104,12 @@
           b.disabled = true;
           tries--;
           if (treasures[idx]) {
-            b.textContent = "💎";
+            b.innerHTML = icon("gem", "#29b6f6");
             b.classList.add("good");
             found++;
             sndGood();
           } else {
-            b.textContent = "🪨";
+            b.innerHTML = icon("stone", "#9a8f7d");
             sndBad();
           }
           update();
@@ -1008,7 +1121,7 @@
             over = true;
             hud.setMsg("おわり。宝の場所はここだったよ");
             grid.querySelectorAll(".gm-cell").forEach(function (cell, ci) {
-              if (treasures[ci] && !cell.disabled) { cell.textContent = "💎"; cell.style.opacity = "0.55"; }
+              if (treasures[ci] && !cell.disabled) { cell.innerHTML = icon("gem", "#29b6f6"); cell.style.opacity = "0.55"; }
             });
           }
         });
@@ -1025,7 +1138,7 @@
   });
 
   /* 17. ダーツ */
-  reg(17, "運系", "🎯", "ダーツ", "左右に動く的に、真ん中の＋が重なった瞬間に「投げる」！5回投げて合計点を競おう。", function (body, ctx) {
+  reg(17, "運系", "target", "ダーツ", "左右に動く的に、真ん中の＋が重なった瞬間に「投げる」！5回投げて合計点を競おう。", function (body, ctx) {
     var hud = mkHud(body);
     var area = mkArea(body);
     area.style.background = "linear-gradient(180deg,#f7ead2,#efe0c0)";
@@ -1036,7 +1149,8 @@
     board.style.cssText = "position:absolute;width:170px;height:170px;border-radius:50%;top:50%;transform:translate(-50%,-50%);z-index:1;" +
       "background:radial-gradient(circle,#d33 0 16%,#fff 16% 38%,#2b6cb0 38% 62%,#f6e05e 62% 84%,#8a5a3b 84% 100%);border:3px solid #6b4423";
     area.appendChild(board);
-    var mark = el("div", "", "📍");
+    var mark = el("div", "", "");
+    mark.innerHTML = icon("mappin", "#e53935");
     mark.style.cssText = "position:absolute;font-size:1.6rem;transform:translate(-50%,-90%);z-index:4;display:none;pointer-events:none";
     area.appendChild(mark);
     var throws = 0, total = 0, t = 0, moving = true, bx = 0;
@@ -1079,7 +1193,7 @@
   });
 
   /* 18. ボウリング */
-  reg(18, "運系", "🎳", "ボウリング", "方向と強さをタイミングで決めて投げよう。5回投げて倒れたピンの合計を競う。", function (body, ctx) {
+  reg(18, "運系", "pin", "ボウリング", "方向と強さをタイミングで決めて投げよう。5回投げて倒れたピンの合計を競う。", function (body, ctx) {
     var hud = mkHud(body);
     var area = mkArea(body, true);
     area.style.background = "linear-gradient(180deg,#e9d8b4,#d9bd8a)";
@@ -1091,13 +1205,14 @@
       }
     }
     pinPos.forEach(function (p) {
-      var d = el("div", "", "🎳");
+      var d = el("div", "", "");
+      d.innerHTML = icon("pin");
       d.style.cssText = "position:absolute;font-size:1.7rem;transform:translate(-50%,-50%);left:" + p.x + "%;top:" + p.y + "px;transition:transform .4s,opacity .4s";
       area.appendChild(d);
       pins.push(d);
     });
-    var ball = el("div", "", "🔴");
-    ball.style.cssText = "position:absolute;font-size:2rem;transform:translate(-50%,-50%);left:50%;bottom:8px;transition:none";
+    var ball = el("div", "", "");
+    ball.style.cssText = "position:absolute;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 32%,#ff9d94,#d32f2f 72%);transform:translate(-50%,-50%);left:50%;bottom:8px;transition:none";
     area.appendChild(ball);
     var aim = el("div", "", "▼");
     aim.style.cssText = "position:absolute;font-size:1.6rem;color:#333;transform:translate(-50%,0);left:50%;bottom:52px";
@@ -1155,7 +1270,7 @@
         var p = steps / 18;
         ball.style.bottom = (8 + p * ((area.clientHeight || 380) - 70)) + "px";
         ball.style.left = (startX + drift * p) + "%";
-        ball.style.fontSize = (2 - p * 0.7) + "rem";
+        var bs = Math.round(34 * (1 - p * 0.35)) + "px"; ball.style.width = bs; ball.style.height = bs;
         if (steps >= 18) {
           ctx.stopTimer(id);
           judge(finalX);
@@ -1190,7 +1305,7 @@
         }
         /* ピンと玉を戻して次の投球 */
         pins.forEach(function (d) { delete d.dataset.down; d.style.transform = "translate(-50%,-50%)"; d.style.opacity = "1"; });
-        ball.style.bottom = "8px"; ball.style.fontSize = "2rem"; ball.style.left = "50%";
+        ball.style.bottom = "8px"; ball.style.width = "34px"; ball.style.height = "34px"; ball.style.left = "50%";
         gauge.style.width = "0%";
         phase = "aim"; t = 0;
         actBtn.disabled = false;
@@ -1241,11 +1356,11 @@
           if (ci === q.ans) {
             score++;
             b.style.background = "var(--secondary)";
-            hud.setMsg("⭕ 正解！");
+            hud.setMsg("○ 正解！");
             sndGood();
           } else {
             b.style.background = "#d66";
-            hud.setMsg("❌ 正解は「" + q.choices[q.ans] + "」");
+            hud.setMsg("× 正解は「" + q.choices[q.ans] + "」");
             sndBad();
           }
           hud.setScore("第 " + (i + 1) + " 問／" + questions.length + " 問　正解 " + score);
@@ -1260,26 +1375,28 @@
   }
 
   /* 19. 神経衰弱 */
-  reg(19, "頭脳系", "🃏", "神経衰弱", "カードを2枚めくって、同じ絵をそろえよう。6ペア。", function (body, ctx) {
+  reg(19, "頭脳系", "cards", "神経衰弱", "カードを2枚めくって、同じ絵をそろえよう。6ペア。", function (body, ctx) {
     var hud = mkHud(body);
     var grid = el("div", "gm-cells");
     grid.style.gridTemplateColumns = "repeat(4, 1fr)";
-    var emojis = shuffle(["🍎", "🚗", "🐶", "⭐", "🍓", "🐱"]);
-    var deck = shuffle(emojis.concat(emojis));
-    var first = null, lock = false, matched = 0, moves = 0;
+    var faces = shuffle(["star", "heart", "circle", "triangle", "diamond", "flower"]);
+    var faceColors = { star: "#f0a500", heart: "#ec407a", circle: "#1e88e5", triangle: "#43a047", diamond: "#8e24aa", flower: "#fb8c00" };
+    var deck = shuffle(faces.concat(faces));
+    var first = null, firstVal = null, lock = false, matched = 0, moves = 0;
     deck.forEach(function (e) {
-      var b = el("button", "gm-card", "❓");
+      var b = el("button", "gm-card");
+      b.innerHTML = icon("cardback", "#7a9cc4");
       b.type = "button";
       b.addEventListener("click", function () {
         if (lock || b.classList.contains("open")) return;
         b.classList.add("open");
-        b.textContent = e;
+        b.innerHTML = shapeSvg(e, faceColors[e]);
         sndPop();
-        if (!first) { first = b; return; }
+        if (!first) { first = b; firstVal = e; return; }
         moves++;
         hud.setScore("めくった回数：" + moves + "　そろった組：" + matched + "／6");
-        if (first.textContent === e) {
-          first = null;
+        if (firstVal === e) {
+          first = null; firstVal = null;
           matched++;
           sndGood();
           if (matched >= 6) {
@@ -1290,10 +1407,10 @@
         } else {
           lock = true;
           var f = first;
-          first = null;
+          first = null; firstVal = null;
           ctx.after(800, function () {
-            f.classList.remove("open"); f.textContent = "❓";
-            b.classList.remove("open"); b.textContent = "❓";
+            f.classList.remove("open"); f.innerHTML = icon("cardback", "#7a9cc4");
+            b.classList.remove("open"); b.innerHTML = icon("cardback", "#7a9cc4");
             lock = false;
           });
         }
@@ -1310,7 +1427,7 @@
   });
 
   /* 20. 数当てゲーム */
-  reg(20, "頭脳系", "🔮", "数当てゲーム", "1から100の秘密の数を当てよう。ヒントが出るよ。", function (body, ctx) {
+  reg(20, "頭脳系", "crystal", "数当てゲーム", "1から100の秘密の数を当てよう。ヒントが出るよ。", function (body, ctx) {
     var hud = mkHud(body);
     var secret = 1 + rnd(100), count = 0, over = false;
     var form = el("form");
@@ -1335,7 +1452,7 @@
       var li = el("li");
       if (v === secret) {
         over = true;
-        li.textContent = v + " → 🎉 当たり！";
+        li.textContent = v + " → 当たり！";
         log.insertBefore(li, log.firstChild);
         var nb = setBest("guess", count, true);
         hud.setScore(count + " 回で当たった！");
@@ -1359,7 +1476,7 @@
   });
 
   /* 21. 計算ドリル */
-  reg(21, "頭脳系", "✖️", "計算ドリル", "60秒間で計算問題を何問解けるかな？", function (body, ctx) {
+  reg(21, "頭脳系", "calc", "計算ドリル", "60秒間で計算問題を何問解けるかな？", function (body, ctx) {
     var hud = mkHud(body);
     var prob = el("div", "gm-big", "？");
     prob.style.fontSize = "2.6rem";
@@ -1427,7 +1544,7 @@
   });
 
   /* 22. 漢字クイズ */
-  reg(22, "頭脳系", "🈁", "漢字クイズ", "漢字の読み方を3択で当てよう。10問。", function (body, ctx) {
+  reg(22, "頭脳系", "kanji", "漢字クイズ", "漢字の読み方を3択で当てよう。10問。", function (body, ctx) {
     var pool = [
       ["明日", "あした"], ["今日", "きょう"], ["昨日", "きのう"], ["大人", "おとな"],
       ["子供", "こども"], ["電車", "でんしゃ"], ["学校", "がっこう"], ["先生", "せんせい"],
@@ -1445,7 +1562,7 @@
   });
 
   /* 23. 英単語クイズ */
-  reg(23, "頭脳系", "🔤", "英単語クイズ", "日本語に合う英単語を3択で当てよう。10問。", function (body, ctx) {
+  reg(23, "頭脳系", "abc", "英単語クイズ", "日本語に合う英単語を3択で当てよう。10問。", function (body, ctx) {
     var pool = [
       ["りんご", "apple"], ["いぬ", "dog"], ["ねこ", "cat"], ["とり", "bird"],
       ["さかな", "fish"], ["くるま", "car"], ["ほん", "book"], ["がっこう", "school"],
@@ -1463,7 +1580,7 @@
   });
 
   /* 24. 車・プログラミングクイズ */
-  reg(24, "頭脳系", "🚗", "車・プログラミングクイズ", "車とプログラミングのクイズ。10問。", function (body, ctx) {
+  reg(24, "頭脳系", "car", "車・プログラミングクイズ", "車とプログラミングのクイズ。10問。", function (body, ctx) {
     var pool = [
       mkq("普通の車のタイヤは何本？", ["4本", "3本", "6本"], "4本"),
       mkq("信号で「止まれ」は何色？", ["赤", "青", "黄"], "赤"),
@@ -1482,7 +1599,7 @@
   });
 
   /* 25. ○×クイズ */
-  reg(25, "頭脳系", "⭕", "○×クイズ", "正しければ○、間違っていれば×。10問。", function (body, ctx) {
+  reg(25, "頭脳系", "marubatsu", "○×クイズ", "正しければ○、間違っていれば×。10問。", function (body, ctx) {
     var pool = [
       ["1時間は60分である", true], ["太陽は東から昇る", true],
       ["氷は温めると水になる", true], ["人間の指は両手で10本ある", true],
@@ -1499,7 +1616,7 @@
   });
 
   /* 26. なぞなぞ */
-  reg(26, "頭脳系", "❓", "なぞなぞ", "なぞなぞを3択で当てよう。8問。", function (body, ctx) {
+  reg(26, "頭脳系", "question", "なぞなぞ", "なぞなぞを3択で当てよう。8問。", function (body, ctx) {
     var qs = shuffle([
       mkq("上から読んでも下から読んでも同じ野菜は？", ["トマト", "きゅうり", "なす"], "トマト"),
       mkq("逆さにすると数が増える数字は？", ["6", "3", "8"], "6"),
@@ -1514,7 +1631,7 @@
   });
 
   /* 27. しりとり */
-  reg(27, "頭脳系", "🔤", "しりとり", "コンピューターとしりとり対戦。「ん」で終わると負け。使った言葉は使えないよ。", function (body, ctx) {
+  reg(27, "頭脳系", "hira", "しりとり", "コンピューターとしりとり対戦。「ん」で終わると負け。使った言葉は使えないよ。", function (body, ctx) {
     var WORDS = ("あめ あひる あしか あかり いぬ いちご いす いか うま うさぎ うみ うで えび えんぴつ えのぐ おに おかし おと おはし おもち " +
       "かめ かさ かに かぜ かみ きつね きのこ きり きもの くま くも くつ くじら けーき けむり けしごむ こま こめ こあら こおり " +
       "さる さくら さかな さとう しか しろ しお しかく すし すいか すず すな せみ せんせい せなか そら そば そり " +
@@ -1558,7 +1675,7 @@
 
     var used = {}, need = "", over = false, turnCount = 0;
     function addLog(text, cpu) {
-      var li = el("li", "", (cpu ? "🤖 " : "😀 ") + text);
+      var li = el("li", "", (cpu ? "コンピューター：" : "あなた：") + text);
       log.appendChild(li);
       li.scrollIntoView({ block: "nearest" });
     }
@@ -1582,7 +1699,7 @@
     function cpuTurn() {
       if (over) return;
       var cand = WORDS.filter(function (w) { return normFirst(w) === need && !used[w]; });
-      if (!cand.length) { endGame(true, "コンピューターはもう言えない！あなたの勝ち🎉"); return; }
+      if (!cand.length) { endGame(true, "コンピューターはもう言えない！あなたの勝ち"); return; }
       cpuSay(pick(cand));
     }
     form.addEventListener("submit", function (ev) {
@@ -1615,14 +1732,19 @@
   });
 
   /* 28. 間違い探し */
-  reg(28, "頭脳系", "🔍", "間違い探し", "左右の絵で違うところが3つ。右の絵で違うところをタップしよう。", function (body, ctx) {
+  reg(28, "頭脳系", "search", "間違い探し", "左右の絵で違うところが3つ。右の絵で違うところをタップしよう。", function (body, ctx) {
     var hud = mkHud(body);
     var wrap = el("div", "");
     wrap.style.display = "flex";
     wrap.style.gap = "12px";
     wrap.style.flexWrap = "wrap";
     body.appendChild(wrap);
-    var set = ["🍎", "🍊", "🍇", "🍓", "🐶", "🐱", "🐰", "🌻", "⭐", "🚗", "🏠", "🌳", "🐦", "🍌", "⚽", "🎈"];
+    var set = [
+      { s: "circle", c: "#e53935" }, { s: "circle", c: "#fb8c00" }, { s: "diamond", c: "#8e24aa" }, { s: "heart", c: "#ec407a" },
+      { s: "star", c: "#f0a500" }, { s: "triangle", c: "#43a047" }, { s: "square", c: "#1e88e5" }, { s: "flower", c: "#ec407a" },
+      { s: "crescent", c: "#5e35b1" }, { s: "circle", c: "#1e88e5" }, { s: "heart", c: "#e53935" }, { s: "triangle", c: "#fb8c00" },
+      { s: "square", c: "#43a047" }, { s: "star", c: "#fdd835" }, { s: "flower", c: "#8e24aa" }, { s: "diamond", c: "#29b6f6" }
+    ];
     var base = [], diffs = {};
     for (var i = 0; i < 20; i++) base.push(pick(set));
     shuffle(Array.from({ length: 20 }, function (_, i) { return i; })).slice(0, 3).forEach(function (idx) {
@@ -1635,7 +1757,9 @@
       grid.style.gridTemplateColumns = "repeat(5, 1fr)";
       grid.style.flex = "1 1 260px";
       base.forEach(function (e, idx) {
-        var b = el("button", "gm-cell", isRight && diffs[idx] ? diffs[idx] : e);
+        var b = el("button", "gm-cell");
+        var cellItem = isRight && diffs[idx] ? diffs[idx] : e;
+        b.innerHTML = shapeSvg(cellItem.s, cellItem.c);
         b.type = "button";
         b.style.minHeight = "50px";
         b.style.fontSize = "1.5rem";
@@ -1681,7 +1805,7 @@
   });
 
   /* 29. 記憶ゲーム */
-  reg(29, "頭脳系", "🧠", "記憶ゲーム", "光った色の順番を覚えて、同じ順番で押そう。だんだん長くなるよ。", function (body, ctx) {
+  reg(29, "頭脳系", "pads", "記憶ゲーム", "光った色の順番を覚えて、同じ順番で押そう。だんだん長くなるよ。", function (body, ctx) {
     var hud = mkHud(body);
     var grid = el("div", "gm-cells");
     grid.style.gridTemplateColumns = "repeat(2, 1fr)";
@@ -1770,7 +1894,7 @@
   });
 
   /* 30. ぴったりタイマー */
-  reg(30, "頭脳系", "⏱️", "ぴったりタイマー", "10.00秒ぴったりで止めよう。5秒たつと数字が見えなくなるよ。", function (body, ctx) {
+  reg(30, "頭脳系", "clock", "ぴったりタイマー", "10.00秒ぴったりで止めよう。5秒たつと数字が見えなくなるよ。", function (body, ctx) {
     var hud = mkHud(body);
     var disp = el("div", "gm-big", "0.00");
     disp.style.fontSize = "3.4rem";
@@ -1815,7 +1939,7 @@
      ============================================================ */
 
   /* 31. 15パズル */
-  reg(31, "定番系", "🧩", "15パズル", "空きマスの隣の数字を押して動かし、1から15の順番に並べよう。", function (body, ctx) {
+  reg(31, "定番系", "grid", "15パズル", "空きマスの隣の数字を押して動かし、1から15の順番に並べよう。", function (body, ctx) {
     var hud = mkHud(body);
     var grid = el("div", "gm-cells");
     grid.style.gridTemplateColumns = "repeat(4, 1fr)";
@@ -1868,7 +1992,7 @@
           done = true;
           var t = sw.now(); sw.stop();
           var nb = setBest("puzzle15", moves, true);
-          hud.setMsg("🎉 クリア！ " + moves + " 手・" + fmtTime(t) + " " + bestText("puzzle15", "手") + (nb ? " 新記録！" : ""));
+          hud.setMsg("クリア！ " + moves + " 手・" + fmtTime(t) + " " + bestText("puzzle15", "手") + (nb ? " 新記録！" : ""));
           sndGood();
         }
       });
@@ -1886,7 +2010,7 @@
   });
 
   /* 32. スネークゲーム */
-  reg(32, "定番系", "🐍", "スネークゲーム", "ヘビを動かしてリンゴを食べよう。壁や自分の体にぶつかると終わり。", function (body, ctx) {
+  reg(32, "定番系", "snake", "スネークゲーム", "ヘビを動かしてリンゴを食べよう。壁や自分の体にぶつかると終わり。", function (body, ctx) {
     var hud = mkHud(body);
     var cv = el("canvas", "gm-canvas");
     cv.width = 300; cv.height = 300;
@@ -1903,9 +2027,13 @@
     function draw() {
       g.fillStyle = "#f4f9e8";
       g.fillRect(0, 0, 300, 300);
-      g.font = "17px sans-serif";
-      g.textAlign = "center";
-      g.fillText("🍎", food.x * CELL + 10, food.y * CELL + 16);
+      var fx = food.x * CELL + 10, fy = food.y * CELL + 10;
+      g.fillStyle = "#e53935";
+      g.beginPath(); g.arc(fx, fy + 1, 7, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "#6d4c41"; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(fx, fy - 5); g.quadraticCurveTo(fx + 1, fy - 9, fx + 5, fy - 9); g.stroke();
+      g.fillStyle = "#43a047";
+      g.beginPath(); g.ellipse(fx + 3.5, fy - 7.5, 3.6, 1.9, -0.5, 0, Math.PI * 2); g.fill();
       snake.forEach(function (s, i) {
         g.fillStyle = i === 0 ? "#2e7d32" : "#66bb6a";
         g.fillRect(s.x * CELL + 1, s.y * CELL + 1, CELL - 2, CELL - 2);
@@ -1976,7 +2104,7 @@
   });
 
   /* 33. ブロック崩し */
-  reg(33, "定番系", "🧱", "ブロック崩し", "バーを左右に動かしてボールを打ち返し、ブロックを全部壊そう。", function (body, ctx) {
+  reg(33, "定番系", "bricks", "ブロック崩し", "バーを左右に動かしてボールを打ち返し、ブロックを全部壊そう。", function (body, ctx) {
     var hud = mkHud(body);
     var cv = el("canvas", "gm-canvas");
     cv.width = 320; cv.height = 420;
@@ -2061,7 +2189,7 @@
           score += 100;
           var nb = setBest("breakout", score);
           hud.setScore("スコア：" + score);
-          hud.setMsg("🎉 全部壊した！ " + bestText("breakout", "点") + (nb ? " 新記録！" : ""));
+          hud.setMsg("全部壊した！ " + bestText("breakout", "点") + (nb ? " 新記録！" : ""));
           sndGood();
           startBtn.disabled = false;
           startBtn.textContent = "もう一度";
@@ -2104,7 +2232,7 @@
   });
 
   /* 34. ピンポン */
-  reg(34, "定番系", "🏓", "ピンポン", "下のバーを動かして打ち返そう。コンピューターと対戦、先に5点で勝ち。", function (body, ctx) {
+  reg(34, "定番系", "pong", "ピンポン", "下のバーを動かして打ち返そう。コンピューターと対戦、先に5点で勝ち。", function (body, ctx) {
     var hud = mkHud(body);
     var cv = el("canvas", "gm-canvas");
     cv.width = 320; cv.height = 420;
@@ -2179,7 +2307,7 @@
           myScore++;
           hud.setScore("あなた " + myScore + " ― " + cpuScore + " コンピューター");
           sndGood();
-          if (myScore >= 5) { over = true; hud.setMsg("🎉 あなたの勝ち！"); startBtn.disabled = false; startBtn.textContent = "もう一度"; }
+          if (myScore >= 5) { over = true; hud.setMsg("あなたの勝ち！"); startBtn.disabled = false; startBtn.textContent = "もう一度"; }
           else resetBall(false);
         } else if (ball.y > H + 12) {
           cpuScore++;
@@ -2210,7 +2338,7 @@
   });
 
   /* 35. テトリス風ブロック落とし */
-  reg(35, "定番系", "🟦", "ブロック落とし", "落ちてくるブロックを並べて、横1列そろえると消えるよ。", function (body, ctx) {
+  reg(35, "定番系", "blocks", "ブロック落とし", "落ちてくるブロックを並べて、横1列そろえると消えるよ。", function (body, ctx) {
     var hud = mkHud(body);
     var COLS = 10, ROWS = 18, CELL = 18;
     var cv = el("canvas", "gm-canvas");
@@ -2352,7 +2480,7 @@
   });
 
   /* 36. 地雷探し */
-  reg(36, "定番系", "💣", "地雷探し", "地雷を踏まないようにマスを開けよう。数字は周りの地雷の数。旗モードで旗を立てられる。", function (body, ctx) {
+  reg(36, "定番系", "mine", "地雷探し", "地雷を踏まないようにマスを開けよう。数字は周りの地雷の数。旗モードで旗を立てられる。", function (body, ctx) {
     var hud = mkHud(body);
     var N = 8, MINES = 10;
     var grid = el("div", "gm-cells");
@@ -2392,9 +2520,9 @@
       if (!started) { placeMines(i); started = true; }
       if (mines[i]) {
         over = true;
-        btns[i].textContent = "💣";
+        btns[i].innerHTML = icon("mine", "#455a64");
         btns[i].classList.add("bad");
-        for (var k in mines) { if (!revealed[k]) btns[k].textContent = "💣"; }
+        for (var k in mines) { if (!revealed[k]) btns[k].innerHTML = icon("mine", "#455a64"); }
         hud.setMsg("ドカン…地雷だった。もう一度挑戦してね");
         sndBad();
         return;
@@ -2417,14 +2545,14 @@
       hud.setScore("開けたマス：" + revealedCount + "／" + (N * N - MINES));
       if (revealedCount >= N * N - MINES) {
         over = true;
-        hud.setMsg("🎉 クリア！地雷を全部よけたよ");
+        hud.setMsg("クリア！地雷を全部よけたよ");
         sndGood();
       }
     }
     function toggleFlag(i) {
       if (revealed[i] || over) return;
       flags[i] = !flags[i];
-      btns[i].textContent = flags[i] ? "🚩" : "？";
+      btns[i].innerHTML = flags[i] ? icon("flagcell", "#e53935") : "？";
       beep(flags[i] ? 700 : 400, 0.06);
     }
     for (var i = 0; i < N * N; i++) {
@@ -2468,7 +2596,7 @@
   });
 
   /* 37. 迷路 */
-  reg(37, "定番系", "🌀", "迷路", "自動で作られる迷路。青い丸を動かしてゴールの旗まで行こう。", function (body, ctx) {
+  reg(37, "定番系", "maze", "迷路", "自動で作られる迷路。青い丸を動かしてゴールの旗まで行こう。", function (body, ctx) {
     var hud = mkHud(body);
     var W = 10, H = 10, CELL = 30;
     var cv = el("canvas", "gm-canvas");
@@ -2504,9 +2632,14 @@
       g.clearRect(0, 0, cv.width, cv.height);
       g.fillStyle = "#fffdf4";
       g.fillRect(0, 0, cv.width, cv.height);
-      g.font = "22px sans-serif";
-      g.textAlign = "center";
-      g.fillText("🏁", (W - 1) * CELL + CELL / 2, (H - 1) * CELL + CELL / 2 + 8);
+      var gx = (W - 1) * CELL, gy = (H - 1) * CELL;
+      g.strokeStyle = "#6d4c41"; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(gx + 9, gy + 26); g.lineTo(gx + 9, gy + 5); g.stroke();
+      for (var fr = 0; fr < 2; fr++) for (var fc = 0; fc < 3; fc++) {
+        g.fillStyle = (fr + fc) % 2 ? "#ffffff" : "#333333";
+        g.fillRect(gx + 9 + fc * 5, gy + 5 + fr * 5, 5, 5);
+      }
+      g.strokeStyle = "#999999"; g.lineWidth = 1; g.strokeRect(gx + 9, gy + 5, 15, 10);
       g.strokeStyle = "#5d4037";
       g.lineWidth = 3;
       g.beginPath();
@@ -2539,7 +2672,7 @@
         done = true;
         var t = sw.now(); sw.stop();
         var nb = setBest("maze", Math.round(t * 10) / 10, true);
-        hud.setScore("🎉 ゴール！ " + fmtTime(t));
+        hud.setScore("ゴール！ " + fmtTime(t));
         hud.setMsg(bestText("maze", "秒") + (nb ? " 新記録！" : ""));
         sndGood();
       }
@@ -2574,7 +2707,7 @@
   });
 
   /* 38. 絵のスライドパズル */
-  reg(38, "定番系", "🖼️", "絵のスライドパズル", "風景の絵を9つに分けたスライドパズル。空きの隣を押して動かし、絵を完成させよう。", function (body, ctx) {
+  reg(38, "定番系", "picture", "絵のスライドパズル", "風景の絵を9つに分けたスライドパズル。空きの隣を押して動かし、絵を完成させよう。", function (body, ctx) {
     var hud = mkHud(body);
     var SIZE = 270, T = 90;
     /* 見本の絵を裏で描く */
@@ -2685,7 +2818,7 @@
       for (var i = 0; i < 8; i++) if (tiles[i] !== i + 1) ok = false;
       if (ok) {
         done = true;
-        hud.setMsg("🎉 絵が完成した！ " + moves + " 手");
+        hud.setMsg("絵が完成した！ " + moves + " 手");
         sndGood();
       }
     });
@@ -2699,7 +2832,7 @@
   });
 
   /* 39. おはじき */
-  reg(39, "定番系", "🔴", "おはじき", "赤いおはじきを引っ張ってはじき、相手のおはじきを輪の外に出そう。5回はじける。", function (body, ctx) {
+  reg(39, "定番系", "disc", "おはじき", "赤いおはじきを引っ張ってはじき、相手のおはじきを輪の外に出そう。5回はじける。", function (body, ctx) {
     var hud = mkHud(body);
     var cv = el("canvas", "gm-canvas");
     cv.width = 320; cv.height = 320;
@@ -2857,7 +2990,7 @@
         if (outCount >= 3) {
           over = true;
           var nb = setBest("ohajiki", 6 - flicks);
-          hud.setMsg("🎉 全部出した！ " + flicks + " 回ではじけた" + (nb ? "（少ない回数の記録更新）" : ""));
+          hud.setMsg("全部出した！ " + flicks + " 回ではじけた" + (nb ? "（少ない回数の記録更新）" : ""));
           sndGood();
         } else if (flicks >= 5) {
           over = true;
@@ -2880,17 +3013,19 @@
      ============================================================ */
 
   /* 40. 旗あげゲーム */
-  reg(40, "遊び系", "🚩", "旗あげゲーム", "指示の通りに赤と白の旗を上げ下げしよう。「あげないで」に気をつけて。だんだん速くなるよ。", function (body, ctx) {
+  reg(40, "遊び系", "flag", "旗あげゲーム", "指示の通りに赤と白の旗を上げ下げしよう。「あげないで」に気をつけて。だんだん速くなるよ。", function (body, ctx) {
     var hud = mkHud(body);
     var box = el("div", "gm-flagbox");
     function mkFlag(name, color) {
       var wrap = el("div", "gm-flag");
-      var pole = el("div", "pole", "🏳️");
+      var pole = el("div", "pole");
       var label = el("div", "", name + "：さがっている");
+      var fill = name === "赤旗" ? "#e53935" : "#ffffff";
+      pole.innerHTML = flagSvg(fill, false);
       wrap.appendChild(pole); wrap.appendChild(label);
       wrap.style.color = color;
       box.appendChild(wrap);
-      return { pole: pole, label: label, up: false, name: name };
+      return { pole: pole, label: label, up: false, name: name, fill: fill };
     }
     var red = mkFlag("赤旗", "#c53030");
     var white = mkFlag("白旗", "#555");
@@ -2903,7 +3038,7 @@
     function flagBtn(f) {
       var b = btn(f.name + "をあげる", "", function () {
         f.up = !f.up;
-        f.pole.textContent = f.up ? "🚩" : "🏳️";
+        f.pole.innerHTML = flagSvg(f.fill, f.up);
         f.pole.style.transform = f.up ? "translateY(-12px)" : "";
         f.label.textContent = f.name + "：" + (f.up ? "あがっている" : "さがっている");
         b.textContent = f.name + "を" + (f.up ? "さげる" : "あげる");
@@ -2961,7 +3096,7 @@
       if (playing) return;
       playing = true; score = 0; limit = 3000;
       red.up = false; white.up = false;
-      red.pole.textContent = "🏳️"; white.pole.textContent = "🏳️";
+      red.pole.innerHTML = flagSvg(red.fill, false); white.pole.innerHTML = flagSvg(white.fill, false);
       red.label.textContent = "赤旗：さがっている";
       white.label.textContent = "白旗：さがっている";
       hud.setScore("スコア：0");
@@ -2980,22 +3115,23 @@
   });
 
   /* 41. じゃんけん */
-  reg(41, "遊び系", "✊", "じゃんけん", "コンピューターとじゃんけん。連勝記録に挑戦！", function (body, ctx) {
+  reg(41, "遊び系", "rock", "じゃんけん", "コンピューターとじゃんけん。連勝記録に挑戦！", function (body, ctx) {
     var hud = mkHud(body);
-    var disp = el("div", "gm-big", "✊ ✌️ ✋");
+    var disp = el("div", "gm-big");
+    disp.innerHTML = icon("rock") + " " + icon("scissors") + " " + icon("paper");
     disp.style.fontSize = "3.4rem";
     body.appendChild(disp);
     var hands = [
-      { e: "✊", name: "グー" },
-      { e: "✌️", name: "チョキ" },
-      { e: "✋", name: "パー" }
+      { e: "rock", name: "グー" },
+      { e: "scissors", name: "チョキ" },
+      { e: "paper", name: "パー" }
     ];
     var wins = 0, losses = 0, draws = 0, streak = 0;
     var row = el("div", "gm-choices");
     hands.forEach(function (h, i) {
-      row.appendChild(btn(h.e + " " + h.name, "", function () {
+      var hb = btn("", "", function () {
         var cpu = rnd(3);
-        disp.textContent = "あなた " + h.e + "　🤖 " + hands[cpu].e;
+        disp.innerHTML = "あなた " + icon(h.e) + "　相手 " + icon(hands[cpu].e);
         var res = (i - cpu + 3) % 3; /* 0:あいこ 1:負け 2:勝ち（グーはチョキに勝つ並び） */
         if (res === 0) {
           draws++;
@@ -3012,7 +3148,9 @@
           sndBad();
         }
         hud.setScore(wins + " 勝 " + losses + " 敗 " + draws + " 分　連勝 " + streak + " " + bestText("janken", "連勝"));
-      }));
+      });
+      hb.innerHTML = icon(h.e) + " " + h.name;
+      row.appendChild(hb);
     });
     body.appendChild(row);
     hud.setScore("0 勝 0 敗 0 分　連勝 0 " + bestText("janken", "連勝"));
@@ -3020,7 +3158,7 @@
   });
 
   /* 42. あっち向いてホイ */
-  reg(42, "遊び系", "👉", "あっち向いてホイ", "じゃんけんで勝ったら指を指す番、負けたら顔を向ける番。先に3点で勝ち。", function (body, ctx) {
+  reg(42, "遊び系", "paper", "あっち向いてホイ", "じゃんけんで勝ったら指を指す番、負けたら顔を向ける番。先に3点で勝ち。", function (body, ctx) {
     var hud = mkHud(body);
     var disp = el("div", "gm-big", "じゃんけんから始めるよ");
     disp.style.fontSize = "1.7rem";
@@ -3028,10 +3166,10 @@
     var area = el("div", "gm-choices");
     body.appendChild(area);
     var myPt = 0, cpuPt = 0, over = false;
-    var dirs = ["⬆️ 上", "⬇️ 下", "⬅️ 左", "➡️ 右"];
+    var dirs = ["↑ 上", "↓ 下", "← 左", "→ 右"];
     function scoreText() { hud.setScore("あなた " + myPt + " ― " + cpuPt + " コンピューター"); }
     function checkEnd() {
-      if (myPt >= 3) { over = true; disp.textContent = "🎉 あなたの勝ち！"; sndGood(); return true; }
+      if (myPt >= 3) { over = true; disp.textContent = "あなたの勝ち！"; sndGood(); return true; }
       if (cpuPt >= 3) { over = true; disp.textContent = "コンピューターの勝ち…"; sndBad(); return true; }
       return false;
     }
@@ -3043,13 +3181,13 @@
       }
       disp.textContent = "じゃんけん…";
       area.innerHTML = "";
-      [["✊ グー", 0], ["✌️ チョキ", 1], ["✋ パー", 2]].forEach(function (p) {
-        area.appendChild(btn(p[0], "", function () {
+      [["rock", "グー", 0], ["scissors", "チョキ", 1], ["paper", "パー", 2]].forEach(function (p) {
+        var jb = btn("", "", function () {
           var cpu = rnd(3);
-          var hands = ["✊", "✌️", "✋"];
-          var res = (p[1] - cpu + 3) % 3;
+          var hands = ["rock", "scissors", "paper"];
+          var res = (p[2] - cpu + 3) % 3;
           if (res === 0) {
-            disp.textContent = "あなた " + hands[p[1]] + "　🤖 " + hands[cpu] + "　あいこ！もう一度";
+            disp.innerHTML = "あなた " + icon(hands[p[2]]) + "　相手 " + icon(hands[cpu]) + "　あいこ！もう一度";
             beep(600, 0.1);
             jankenPhase();
           } else if (res === 2) {
@@ -3059,7 +3197,9 @@
             disp.textContent = "負け…あっち向いて…顔の方向を選んで";
             dirPhase(false);
           }
-        }));
+        });
+        jb.innerHTML = icon(p[0]) + " " + p[1];
+        area.appendChild(jb);
       });
     }
     function dirPhase(attack) {
@@ -3087,7 +3227,7 @@
   });
 
   /* 44. 早押しクイズ */
-  reg(44, "遊び系", "🔔", "早押しクイズ", "2人対戦。合図が出たら自分のボタンを早く押した人が答えられる。先に5点で勝ち。", function (body, ctx) {
+  reg(44, "遊び系", "bell", "早押しクイズ", "2人対戦。合図が出たら自分のボタンを早く押した人が答えられる。先に5点で勝ち。", function (body, ctx) {
     var hud = mkHud(body);
     var qEl = el("div", "gm-big");
     qEl.style.fontSize = "1.5rem";
@@ -3142,7 +3282,7 @@
       ctx.after(800 + rnd(1200), function () {
         if (state !== "wait" || over) return;
         state = "live";
-        hud.setMsg("🔔 ピンポーン！早押し！");
+        hud.setMsg("ピンポーン！早押し！");
         beep(1180, 0.18);
       });
     }
@@ -3172,11 +3312,11 @@
           if (ci === q.ans) {
             pts[answerer]++;
             scoreText();
-            hud.setMsg("⭕ " + names[answerer] + " 正解！");
+            hud.setMsg("○ " + names[answerer] + " 正解！");
             sndGood();
             afterAnswer();
           } else {
-            hud.setMsg("❌ 残念…");
+            hud.setMsg("× 残念…");
             sndBad();
             if (!secondChance) {
               secondChance = true;
@@ -3195,7 +3335,7 @@
       if (pts[0] >= 5 || pts[1] >= 5) {
         over = true;
         state = "done";
-        qEl.textContent = "🎉 " + names[pts[0] >= 5 ? 0 : 1] + " の勝ち！";
+        qEl.textContent = names[pts[0] >= 5 ? 0 : 1] + " の勝ち！";
         chEl.innerHTML = "";
         chEl.appendChild(btn("もう一度", "", function () { ctx.restart(); }));
         sndGood();
@@ -3217,7 +3357,7 @@
   });
 
   /* 45. お絵かき */
-  reg(45, "遊び系", "🎨", "お絵かき", "自由にお絵かきしよう。色と太さが選べるよ。", function (body, ctx) {
+  reg(45, "遊び系", "pencil", "お絵かき", "自由にお絵かきしよう。色と太さが選べるよ。", function (body, ctx) {
     var cv = el("canvas", "gm-canvas");
     cv.width = 340; cv.height = 320;
     body.appendChild(cv);
@@ -3295,7 +3435,7 @@
   });
 
   /* 46. ぬりえ */
-  reg(46, "遊び系", "🖍️", "ぬりえ", "色を選んで、絵の部分をタップすると塗れるよ。", function (body, ctx) {
+  reg(46, "遊び系", "palette", "ぬりえ", "色を選んで、絵の部分をタップすると塗れるよ。", function (body, ctx) {
     var hud = mkHud(body);
     var SCENES = {
       "さかな": "<svg viewBox='0 0 300 220' style='width:100%;max-width:430px;display:block;margin:0 auto'>" +
@@ -3369,7 +3509,7 @@
   });
 
   /* 47. ピアノ鍵盤 */
-  reg(47, "遊び系", "🎹", "ピアノ鍵盤", "鍵盤を押すと音が出るよ。押している間、鳴り続ける。", function (body, ctx) {
+  reg(47, "遊び系", "piano", "ピアノ鍵盤", "鍵盤を押すと音が出るよ。押している間、鳴り続ける。", function (body, ctx) {
     var hud = mkHud(body);
     var wrap = el("div", "gm-piano");
     body.appendChild(wrap);
@@ -3420,12 +3560,13 @@
   });
 
   /* 48. 太鼓リズムタップ */
-  reg(48, "遊び系", "🥁", "太鼓リズムタップ", "右から流れてくる●が太鼓に重なった瞬間に、太鼓を叩こう。24個。", function (body, ctx) {
+  reg(48, "遊び系", "drum", "太鼓リズムタップ", "右から流れてくる●が太鼓に重なった瞬間に、太鼓を叩こう。24個。", function (body, ctx) {
     var hud = mkHud(body);
     var area = mkArea(body);
     area.style.height = "170px";
     area.style.background = "linear-gradient(180deg,#fdf3d8,#fbe8c0)";
-    var drum = el("button", "gm-target", "🥁");
+    var drum = el("button", "gm-target");
+    drum.innerHTML = icon("drum", "#c62828");
     drum.type = "button";
     drum.style.fontSize = "4.2rem";
     drum.style.left = "8px";
@@ -3461,7 +3602,7 @@
       if (bestD <= 30) {
         score += 100; combo++;
         hud.setMsg("すごい！");
-        notes[bestI].el.textContent = "✨";
+        notes[bestI].el.textContent = "◎";
         removeNote(bestI, true);
       } else if (bestD <= 58) {
         score += 50; combo++;
@@ -3531,7 +3672,7 @@
   });
 
   /* 49. 色まぜ実験 */
-  reg(49, "遊び系", "🌈", "色まぜ実験", "2つの色を選ぶと、混ぜた色と名前が出るよ。", function (body, ctx) {
+  reg(49, "遊び系", "rainbow", "色まぜ実験", "2つの色を選ぶと、混ぜた色と名前が出るよ。", function (body, ctx) {
     var hud = mkHud(body);
     var COLORS = [
       { n: "赤", hex: "#e53935", rgb: [229, 57, 53] },

@@ -851,6 +851,75 @@
   .line-pager { display: flex; align-items: center; gap: 12px; margin-top: 10px; flex: 0 0 auto; }
   .line-page-info { font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
 
+  /* LINE v.1.10.5：細いヘッダーバー＋トーク一覧（頭文字アイコン） */
+  .line-head { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; }
+  .line-head h2 { margin: 0; flex: 0 0 auto; }
+  .line-head-info {
+    flex: 1 1 180px; min-width: 0; font-size: .88rem; font-weight: 700; color: var(--muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .line-head-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; flex: 0 0 auto; }
+  .line-login-row { display: flex; gap: 10px 16px; flex-wrap: wrap; align-items: flex-start; margin-top: 10px; }
+  .line-login-form { flex: 1 1 430px; min-width: 0; }
+  .line-toolbar { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; margin-top: 8px; flex: 0 0 auto; }
+  .line-toolbar .seg { margin: 0; flex: 0 1 auto; flex-wrap: nowrap; }
+  .line-toolbar .seg button { flex: 0 0 auto; min-height: 40px; padding: 6px 20px; }
+  .line-toolbar #lineCount { font-weight: 800; white-space: nowrap; }
+  .line-toolbar #lineReadAllBtn { margin-left: auto; }
+  #lineMainView, #lineTalkView { flex: 1 1 auto; min-height: 0; flex-direction: column; }
+  #page-line #lineMainView { display: flex; }
+  #page-line #lineTalkView { display: flex; }
+  .line-list {
+    list-style: none; margin-top: 4px; flex: 1 1 auto; min-height: 0; overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .line-list > li {
+    flex: 1 1 0; min-height: 0; overflow: hidden;
+    display: flex; align-items: center; gap: 12px;
+    padding: 5px 4px; border-bottom: 1px solid var(--border);
+  }
+  .line-list > li:last-child { border-bottom: none; }
+  .line-avatar {
+    flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #ffffff; font-weight: 800; font-size: 1.3rem; line-height: 1;
+  }
+  .line-row-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 1px; }
+  .line-row-top { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+  .line-row-name {
+    font-weight: 800; font-size: 1.05rem; min-width: 0;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .line-row-time { margin-left: auto; flex: 0 0 auto; color: var(--muted); font-weight: 700; font-size: .85rem; white-space: nowrap; }
+  .line-row-preview {
+    color: var(--muted); font-weight: 600; font-size: .92rem;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .line-row-sub { color: var(--muted); font-weight: 600; font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .line-row-text {
+    font-weight: 600; line-height: 1.5; overflow-wrap: anywhere;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .line-badge {
+    flex: 0 0 auto; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 999px;
+    background: #1c1c1c; color: #ffffff; font-weight: 800; font-size: .85rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .line-talk-row { cursor: pointer; }
+  .line-talk-row:active { background: rgba(0, 0, 0, .05); }
+  .line-talk-head { display: flex; align-items: center; gap: 10px; margin-top: 6px; flex: 0 0 auto; }
+  #lineTalkAvatar { display: contents; }
+  .line-talk-head .line-avatar { width: 38px; height: 38px; font-size: 1.1rem; }
+  .line-talk-title { font-weight: 800; font-size: 1.1rem; min-width: 0; overflow-wrap: anywhere; }
+  .line-talk-count { color: var(--muted); font-weight: 700; white-space: nowrap; }
+  #lineTalkList > li { align-items: flex-start; }
+  #lineTalkList .item-main { padding-top: 2px; }
+  #lineTalkList .line-text {
+    white-space: normal; line-height: 1.55; margin-top: 2px;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  html.hc-on .line-badge { background: #f6f8fb; color: #14181f; }
+
   /* ニュース：見出し一覧（ページ送り、スクロールなし） */
   #page-news > .card { flex: 1 1 auto; display: flex; flex-direction: column; }
   .news-list { list-style: none; margin-top: 4px; flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
@@ -1615,37 +1684,35 @@
   <!-- ============ LINE ============ -->
   <section class="tab-page" id="page-line">
     <div class="card">
-      <h2>LINE</h2>
-      <p class="note">Androidタブレットが読み取ったLINEの通知が、ここに届きます。受けるだけの機能で、ここから返信はできません（返信はLINEのアプリでしてね）。</p>
-      <div class="btn-row" style="margin-top:12px">
-        <a class="btn" href="line://">LINEアプリを開く</a>
-      </div>
-      <p class="note">返信はLINEアプリでしてね。</p>
-      <div id="lineSignedOut">
-        <p class="note" style="margin-top:12px">読むには、nicehome+と同じアカウントでログインしてね。</p>
-        <div class="btn-row" style="margin-top:12px">
-          <button class="btn" type="button" id="lineGoogleBtn">Googleでログイン</button>
+      <div class="line-head">
+        <h2>LINE</h2>
+        <p class="line-head-info" id="lineHeadInfo" style="display:none"><span id="lineUserEmail"></span><span id="lineCodeInfo"></span></p>
+        <div class="line-head-btns">
+          <a class="btn small" href="line://">LINEアプリを開く</a>
+          <button class="btn small ghost" type="button" id="lineLogoutBtn" style="display:none">ログアウト</button>
         </div>
-        <form class="add-form" id="lineEmailForm">
-          <div>
-            <label class="f-label" for="lineEmail">メールアドレス</label>
-            <input type="email" id="lineEmail" autocomplete="username">
-          </div>
-          <div>
-            <label class="f-label" for="linePassword">パスワード</label>
-            <input type="password" id="linePassword" autocomplete="current-password">
-          </div>
-          <div>
-            <button class="btn sub" type="submit">メールでログイン</button>
-          </div>
-        </form>
-        <p class="note" id="lineAuthMsg" style="margin-top:10px"></p>
+      </div>
+      <div id="lineSignedOut">
+        <p class="note" style="margin-top:8px">nicehome+と同じアカウントでログインしてね。</p>
+        <div class="line-login-row">
+          <button class="btn" type="button" id="lineGoogleBtn">Googleでログイン</button>
+          <form class="add-form line-login-form" id="lineEmailForm">
+            <div>
+              <label class="f-label" for="lineEmail">メールアドレス</label>
+              <input type="email" id="lineEmail" autocomplete="username">
+            </div>
+            <div>
+              <label class="f-label" for="linePassword">パスワード</label>
+              <input type="password" id="linePassword" autocomplete="current-password">
+            </div>
+            <div>
+              <button class="btn sub" type="submit">メールでログイン</button>
+            </div>
+          </form>
+        </div>
+        <p class="note" id="lineAuthMsg" style="margin-top:8px"></p>
       </div>
       <div id="lineSignedIn" style="display:none">
-        <p class="note" style="margin-top:12px">ログイン中：<span id="lineUserEmail" style="font-weight:800"></span><span id="lineCodeInfo"></span></p>
-        <div class="btn-row" style="margin-top:10px">
-          <button class="btn ghost" type="button" id="lineLogoutBtn">ログアウト</button>
-        </div>
         <div id="lineNoCode" style="display:none">
           <p class="empty-note">ペアリングコードが入っていません。「設定」の「LINE」に、nicehome+で作ったものと同じコードを入れてね。</p>
           <div class="btn-row" style="margin-top:10px">
@@ -1653,25 +1720,41 @@
           </div>
         </div>
         <div id="lineMsgs" style="display:none">
-          <div class="seg" id="lineViewSeg" style="margin-top:12px;margin-bottom:2px">
-            <button type="button" data-lineview="group">トークごと</button>
-            <button type="button" data-lineview="time">時間順</button>
-          </div>
-          <div class="btn-row" style="align-items:center;margin-top:12px">
-            <p class="note" id="lineCount" style="font-weight:800"></p>
+          <div class="line-toolbar">
+            <div class="seg" id="lineViewSeg">
+              <button type="button" data-lineview="group">トーク</button>
+              <button type="button" data-lineview="time">時間順</button>
+            </div>
+            <p class="note" id="lineCount"></p>
             <button class="btn small sub" type="button" id="lineReadAllBtn" style="display:none">まとめて既読にする</button>
           </div>
-          <p class="empty-note" id="lineEmpty" style="display:none">新しいLINEは来ていません。届かないときは、nicehome+と同じペアリングコードか設定で確認してね。中継タブレットの電源も確認してね。</p>
-          <ul class="item-list" id="lineList"></ul>
-          <div class="line-pager" id="linePager" style="display:none">
-            <button class="btn ghost small" type="button" id="linePagePrev">‹ 前へ</button>
-            <span class="line-page-info" id="linePageInfo"></span>
-            <button class="btn ghost small" type="button" id="linePageNext">次へ ›</button>
+          <div id="lineMainView">
+            <p class="empty-note" id="lineEmpty" style="display:none">新しいLINEは来ていません。届かないときは、nicehome+と同じペアリングコードか設定で確認してね。中継タブレットの電源も確認してね。</p>
+            <ul class="line-list" id="lineList"></ul>
+            <div class="line-pager" id="linePager" style="display:none">
+              <button class="btn ghost small" type="button" id="linePagePrev">‹ 前へ</button>
+              <span class="line-page-info" id="linePageInfo"></span>
+              <button class="btn ghost small" type="button" id="linePageNext">次へ ›</button>
+            </div>
           </div>
-          <p class="note" id="lineListMsg" style="margin-top:10px"></p>
+          <div id="lineTalkView" style="display:none">
+            <div class="line-talk-head">
+              <button class="btn ghost small" type="button" id="lineTalkBackBtn">‹ 戻る</button>
+              <span id="lineTalkAvatar"></span>
+              <span class="line-talk-title" id="lineTalkTitle"></span>
+              <span class="line-talk-count" id="lineTalkCount"></span>
+            </div>
+            <ul class="line-list" id="lineTalkList"></ul>
+            <div class="line-pager" id="lineTalkPager" style="display:none">
+              <button class="btn ghost small" type="button" id="lineTalkPagePrev">‹ 前へ</button>
+              <span class="line-page-info" id="lineTalkPageInfo"></span>
+              <button class="btn ghost small" type="button" id="lineTalkPageNext">次へ ›</button>
+            </div>
+          </div>
+          <p class="note" id="lineListMsg" style="margin-top:6px"></p>
         </div>
       </div>
-      <p class="note" id="lineStatus" style="margin-top:10px">LINEタブを開くと読み込みます。</p>
+      <p class="note" id="lineStatus" style="margin-top:6px">LINEタブを開くと読み込みます。</p>
     </div>
   </section>
 
@@ -1973,6 +2056,7 @@
         <div>
           <label class="f-label" for="lineCodeInput">ペアリングコード</label>
           <input type="text" id="lineCodeInput" autocomplete="off" placeholder="nicehome+のコード">
+          <p class="note" style="margin-top:6px">コードは nicehome+ の表示どおりでOK（-は自動で取れます）</p>
         </div>
         <div>
           <button class="btn" type="submit">保存する</button>
@@ -1983,7 +2067,7 @@
 <div class="card">
       <h2>このアプリについて</h2>
       <p class="note">アプリ名：毎日ダッシュボード</p>
-      <p class="note" style="margin-top:6px">バージョン <span id="appVersion">v.1.10.2</span></p>
+      <p class="note" style="margin-top:6px">バージョン <span id="appVersion">v.1.10.5</span></p>
       <p class="note" style="margin-top:6px">メニューは、画面のどこでも下から上にスライドすると出ます。</p>
     </div>
 <div class="card">
@@ -2077,7 +2161,7 @@ var WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 
 /* ================= 保存 ================= */
 var LS = { settings: "ed_settings", events: "ed_events", reminders: "ed_reminders", schedule: "ed_schedule_by_date", checklistCustom: "ed_checklist_custom", checklistState: "ed_checklist_state", checklistHidden: "ed_checklist_hidden", memo: "ed_memo", trash: "ed_trash", bosaiMemo: "ed_bosai_memo", recipePick: "ed_recipe_pick" };
-var APP_VERSION = "v.1.10.2";   /* バージョン（設定タブに表示します） */
+var APP_VERSION = "v.1.10.5";   /* バージョン（設定タブに表示します） */
 var TAB_DEFS = [
   { id: "home", label: "ホーム", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 11l9-8 9 8'/><path d='M5 10v10h14V10'/></svg>" },
   { id: "school", label: "学校", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20V8l8-5 8 5v12'/><path d='M2 20h20'/><path d='M10 20v-5h4v5'/></svg>" },
@@ -2113,6 +2197,12 @@ function saveJSON(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* 保存できないときは そのまま */ }
 }
 function uid() { return "id" + Date.now().toString(36) + Math.floor(Math.random() * 100000).toString(36); }
+function normalizeLineCode(s) {
+  /* LINEのペアリングコードの形をそろえる：ハイフンと空白（半角・全角）を取り除き、英字は大文字にします。
+     nicehome+ の表示は「ABC-123」のように読みやすいようハイフンが入ることがありますが、
+     実際の中継ドキュメントのコードにはハイフンは入らないので、入っていても自動で取り除きます */
+  return String(s || "").replace(/[-\s　]/g, "").toUpperCase();
+}
 
 var settings = loadJSON(LS.settings, { theme: "wood", fontSize: "normal", departure: "", tabs: null });
 if (!settings.theme) settings.theme = "wood";
@@ -2133,7 +2223,7 @@ if (!/^\d{2}:\d{2}$/.test(settings.nightStart || "")) settings.nightStart = "21:
 if (!/^\d{2}:\d{2}$/.test(settings.nightEnd || "")) settings.nightEnd = "06:00";
 if (typeof settings.nightBrightness !== "number" || settings.nightBrightness < 20 || settings.nightBrightness > 100) settings.nightBrightness = 60;
 if (typeof settings.lineCode !== "string") settings.lineCode = "";   /* LINEのペアリングコード（この端末の中だけに保存） */
-settings.lineCode = settings.lineCode.trim();   /* 前後の空白は取り除く（コピー時の空白で別コードにならないように） */
+settings.lineCode = normalizeLineCode(settings.lineCode);   /* ハイフン・空白を取り除き大文字にそろえる（表示どおりに入れても別コードにならないように） */
 if (typeof settings.lineGroupByChat !== "boolean") settings.lineGroupByChat = true;   /* LINEをトークごとにまとめて表示するか */
 if (typeof settings.highContrast !== "boolean") settings.highContrast = false;   /* 高コントラスト表示（反射対策：全カードを濃色＋白文字にする） */
 if ([5, 10, 30].indexOf(settings.photoSec) === -1) settings.photoSec = 10;   /* 写真スライドショーの切り替え間隔（秒） */
@@ -5189,12 +5279,12 @@ var FIREBASE_CONFIG = {
   messagingSenderId: "579819210756",
   appId: "1:579819210756:web:7eba19a9d4c2ac7697cd51"
 };
-var lineState = { started: false, loading: false, silentLoad: false, loadFailed: false, authChecked: false, count: null, mod: null, auth: null, db: null, user: null, unsub: null, subscribedCode: null, lastDocs: [], deletingAll: false, page: 0, pageKey: "" };
+var lineState = { started: false, loading: false, silentLoad: false, loadFailed: false, authChecked: false, count: null, mod: null, auth: null, db: null, user: null, unsub: null, subscribedCode: null, lastDocs: [], deletingAll: false, page: 0, pageKey: "", view: "list", talkName: null, talkPage: 0, talkKey: "" };
 
 function lineSetStatus(msg) { var el = $("lineStatus"); if (el) el.textContent = msg || ""; }
 function lineSetAuthMsg(msg) { var el = $("lineAuthMsg"); if (el) el.textContent = msg || ""; }
 function updateLineIndicators() {
-  var code = (settings.lineCode || "").trim();
+  var code = normalizeLineCode(settings.lineCode);
   var hasCode = !!code;
   var showBadge = !!(hasCode && lineState.user && typeof lineState.count === "number" && lineState.count > 0);
   ["lineMenuBadge", "tabvisLineBadge"].forEach(function (badgeId) {
@@ -5293,11 +5383,14 @@ function initLine(silent) {
 function renderLineAuth() {
   var out = $("lineSignedOut"), inn = $("lineSignedIn");
   if (!out || !inn) return;
+  var headInfo = $("lineHeadInfo"), logoutBtn = $("lineLogoutBtn");
   if (lineState.user) {
     out.style.display = "none";
     inn.style.display = "";
+    if (headInfo) headInfo.style.display = "";
+    if (logoutBtn) logoutBtn.style.display = "";
     $("lineUserEmail").textContent = lineState.user.email || "（メールアドレスなし）";
-    var codeTrim = (settings.lineCode || "").trim();
+    var codeTrim = normalizeLineCode(settings.lineCode);
     var codeInfo = $("lineCodeInfo");
     if (codeInfo) {
       if (codeTrim.length >= 5) codeInfo.textContent = " ／ コード：" + codeTrim.slice(0, 2) + "…" + codeTrim.slice(-2);
@@ -5310,6 +5403,8 @@ function renderLineAuth() {
   } else {
     out.style.display = "";
     inn.style.display = "none";
+    if (headInfo) headInfo.style.display = "none";
+    if (logoutBtn) logoutBtn.style.display = "none";
   }
   updateLineIndicators();
 }
@@ -5346,7 +5441,49 @@ function syncLineViewSeg() {
   });
 }
 
-/* 1件分のメッセージ行を作ります。showChat が false のときはトーク名の見出しを省きます（トークごと表示用） */
+/* 「消す」ボタン（1件削除）を作ります。どの表示でも共通です */
+function lineDeleteBtn(doc, code) {
+  var del = document.createElement("button");
+  del.type = "button";
+  del.className = "btn small danger";
+  del.textContent = "消す";
+  del.addEventListener("click", function (ev) {
+    ev.stopPropagation();
+    if (!lineState.started || !lineState.db) return;
+    var fs = lineState.mod.fs;
+    fs.deleteDoc(fs.doc(lineState.db, "lineRelay", code, "msgs", doc.id)).catch(function (err) {
+      if (err && err.code === "permission-denied") {
+        $("lineListMsg").textContent = "消せませんでした。ログイン中のアカウントが、nicehome+と同じか確認してね";
+      } else {
+        $("lineListMsg").textContent = "消せませんでした。しばらくしてから、もう一度押してね";
+      }
+    });
+  });
+  return del;
+}
+
+/* トーク名から頭文字アイコン（丸＋頭文字）を作ります。色はトーク名から決まるので、いつも同じ色になります */
+var LINE_AVATAR_COLORS = ["#4f7d7d", "#5f8f5f", "#a8543f", "#77619e", "#5d7fa3", "#8a6d3b", "#707070", "#4f6d8a"];
+function lineAvatarColor(name) {
+  var h = 0;
+  for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+  return LINE_AVATAR_COLORS[h % LINE_AVATAR_COLORS.length];
+}
+function lineAvatarEl(name) {
+  var d = document.createElement("div");
+  d.className = "line-avatar";
+  d.style.background = lineAvatarColor(name);
+  var s = (name || "").trim();
+  d.textContent = s ? Array.from(s)[0] : "？";
+  return d;
+}
+/* メッセージのトーク名（ないときは「その他」） */
+function lineChatNameOf(data) {
+  var raw = (data && data.chat !== null && data.chat !== undefined) ? String(data.chat).trim() : "";
+  return raw || "その他";
+}
+
+/* 1件分のメッセージ行を作ります。showChat が false のときはトーク名の見出しを省きます（トークの中の表示用） */
 function lineMsgLi(doc, code, showChat) {
   var data = doc.data || {};
   var li = document.createElement("li");
@@ -5368,23 +5505,90 @@ function lineMsgLi(doc, code, showChat) {
   body.textContent = data.text !== null && data.text !== undefined ? String(data.text) : "";
   main.appendChild(sub);
   main.appendChild(body);
-  var del = document.createElement("button");
-  del.type = "button";
-  del.className = "btn small danger";
-  del.textContent = "消す";
-  del.addEventListener("click", function () {
-    if (!lineState.started || !lineState.db) return;
-    var fs = lineState.mod.fs;
-    fs.deleteDoc(fs.doc(lineState.db, "lineRelay", code, "msgs", doc.id)).catch(function (err) {
-      if (err && err.code === "permission-denied") {
-        $("lineListMsg").textContent = "消せませんでした。ログイン中のアカウントが、nicehome+と同じか確認してね";
-      } else {
-        $("lineListMsg").textContent = "消せませんでした。しばらくしてから、もう一度押してね";
-      }
-    });
-  });
   li.appendChild(main);
-  li.appendChild(del);
+  li.appendChild(lineDeleteBtn(doc, code));
+  return li;
+}
+
+/* 時間順表示の1行：頭文字アイコン＋トーク名・時刻＋送信者＋本文（2行まで）＋消す */
+function lineFlatLi(doc, code) {
+  var data = doc.data || {};
+  var name = lineChatNameOf(data);
+  var li = document.createElement("li");
+  li.appendChild(lineAvatarEl(name));
+  var main = document.createElement("div");
+  main.className = "line-row-main";
+  var top = document.createElement("div");
+  top.className = "line-row-top";
+  var nm = document.createElement("span");
+  nm.className = "line-row-name";
+  nm.textContent = name;
+  var tm = document.createElement("span");
+  tm.className = "line-row-time";
+  tm.textContent = lineFmtTime(lineMsgTime(data));
+  top.appendChild(nm);
+  top.appendChild(tm);
+  main.appendChild(top);
+  var sender = data.sender ? String(data.sender) : "";
+  if (sender && sender !== name) {
+    var sub = document.createElement("div");
+    sub.className = "line-row-sub";
+    sub.textContent = sender;
+    main.appendChild(sub);
+  }
+  var body = document.createElement("div");
+  body.className = "line-row-text";
+  body.textContent = data.text !== null && data.text !== undefined ? String(data.text) : "";
+  main.appendChild(body);
+  li.appendChild(main);
+  li.appendChild(lineDeleteBtn(doc, code));
+  return li;
+}
+
+/* トーク一覧の1行：頭文字アイコン＋トーク名＋最後のメッセージのプレビュー＋時刻＋件数バッジ。
+   タップすると、そのトークの中身を開きます */
+function lineTalkRow(g) {
+  var li = document.createElement("li");
+  li.className = "line-talk-row";
+  li.setAttribute("role", "button");
+  li.tabIndex = 0;
+  li.appendChild(lineAvatarEl(g.name));
+  var main = document.createElement("div");
+  main.className = "line-row-main";
+  var top = document.createElement("div");
+  top.className = "line-row-top";
+  var nm = document.createElement("span");
+  nm.className = "line-row-name";
+  nm.textContent = g.name;
+  var tm = document.createElement("span");
+  tm.className = "line-row-time";
+  tm.textContent = lineFmtTime(g.latest);
+  top.appendChild(nm);
+  top.appendChild(tm);
+  main.appendChild(top);
+  var last = g.docs.length ? (g.docs[0].data || {}) : {};
+  var sender = last.sender ? String(last.sender) : "";
+  var text = last.text !== null && last.text !== undefined ? String(last.text) : "";
+  var prev = document.createElement("div");
+  prev.className = "line-row-preview";
+  prev.textContent = (sender && sender !== g.name) ? sender + "：" + text : text;
+  main.appendChild(prev);
+  li.appendChild(main);
+  var badge = document.createElement("span");
+  badge.className = "line-badge";
+  badge.textContent = String(g.docs.length);
+  li.appendChild(badge);
+  function open() {
+    lineState.view = "talk";
+    lineState.talkName = g.name;
+    lineState.talkPage = 0;
+    lineState.talkKey = "";
+    renderLineMsgs(lineState.lastDocs || [], null);
+  }
+  li.addEventListener("click", open);
+  li.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
+  });
   return li;
 }
 
@@ -5394,8 +5598,7 @@ function lineGroupDocs(docs) {
   var map = {}, groups = [];
   docs.forEach(function (doc) {
     var data = doc.data || {};
-    var raw = (data.chat === null || data.chat === undefined) ? "" : String(data.chat).trim();
-    var name = raw || "その他";
+    var name = lineChatNameOf(data);
     if (!map[name]) { map[name] = { name: name, docs: [], latest: 0 }; groups.push(map[name]); }
     map[name].docs.push(doc);
     var t = lineMsgTime(data);
@@ -5405,16 +5608,17 @@ function lineGroupDocs(docs) {
   return groups;
 }
 
+/* 1ページに出す件数：トーク一覧・時間順・トークの中身、どれも8件（細いヘッダーにした分、一覧を広く使う） */
+var LINE_PAGE_SIZE = 8;
+
 function renderLineMsgs(docs, errMsg) {
-  var list = $("lineList");
-  if (!list) return;
-  list.innerHTML = "";
+  if (!$("lineList")) return;
   $("lineCount").textContent = docs.length ? docs.length + "件" : "";
   $("lineEmpty").style.display = docs.length ? "none" : "";
   $("lineListMsg").textContent = errMsg || "";
   /* ホームとメニューも、LINEタブと同じこの件数を使います。読み込みエラーのときは件数を確定しません */
   lineState.count = errMsg ? null : docs.length;
-  /* まとめて既読ボタン：表示中のメッセージがあるときだけ出します */
+  /* まとめて既読ボタン：表示中のメッセージがあるときだけ出します（トークの中身を開いていても対象は全件のまま） */
   lineState.lastDocs = docs;
   var readAllBtn = $("lineReadAllBtn");
   if (readAllBtn) {
@@ -5422,51 +5626,98 @@ function renderLineMsgs(docs, errMsg) {
     readAllBtn.disabled = !!lineState.deletingAll;
     readAllBtn.textContent = lineState.deletingAll ? "消しています…" : "まとめて既読にする";
   }
-  var code = (settings.lineCode || "").trim();
+  var code = normalizeLineCode(settings.lineCode);
   syncLineViewSeg();
-  /* ページ送り：1ページに6件まで。メッセージの顔ぶれが変わったら先頭ページに戻します */
-  var LINE_PAGE_SIZE = 6;
-  var pageKey = docs.length + ":" + (docs[0] ? docs[0].id : "") + ":" + (settings.lineGroupByChat ? "g" : "t");
-  if (lineState.pageKey !== pageKey) { lineState.pageKey = pageKey; lineState.page = 0; }
-  var totalPages = Math.max(1, Math.ceil(docs.length / LINE_PAGE_SIZE));
-  if (lineState.page > totalPages - 1) lineState.page = totalPages - 1;
-  if (lineState.page < 0) lineState.page = 0;
-  var pageDocs = docs.slice(lineState.page * LINE_PAGE_SIZE, lineState.page * LINE_PAGE_SIZE + LINE_PAGE_SIZE);
-  var pager = $("linePager");
-  if (pager) {
-    pager.style.display = docs.length > LINE_PAGE_SIZE ? "flex" : "none";
-    $("linePageInfo").textContent = (lineState.page + 1) + " / " + totalPages + " ページ";
-    $("linePagePrev").disabled = lineState.page <= 0;
-    $("linePageNext").disabled = lineState.page >= totalPages - 1;
-  }
-  if (settings.lineGroupByChat && pageDocs.length) {
-    /* トークごと表示：トーク名の見出し＋件数＋一番新しい時刻を出して、その下にメッセージを並べます */
-    lineGroupDocs(pageDocs).forEach(function (g) {
-      var head = document.createElement("li");
-      head.className = "line-group-head";
-      var nm = document.createElement("span");
-      nm.className = "line-group-name";
-      nm.textContent = g.name;
-      var meta = document.createElement("span");
-      meta.className = "line-group-meta";
-      var lt = lineFmtTime(g.latest);
-      meta.textContent = g.docs.length + "件" + (lt ? " ・ " + lt : "");
-      head.appendChild(nm);
-      head.appendChild(meta);
-      list.appendChild(head);
-      g.docs.forEach(function (doc) { list.appendChild(lineMsgLi(doc, code, false)); });
-    });
+  if (lineState.view === "talk" && lineState.talkName) {
+    renderLineTalk(docs, code);
   } else {
-    /* 時間順表示：今までどおりの1列のリストです */
-    pageDocs.forEach(function (doc) { list.appendChild(lineMsgLi(doc, code, true)); });
+    renderLineMain(docs, code);
   }
   updateLineIndicators();
+}
+
+/* 一覧側（トーク一覧／時間順）を描きます */
+function renderLineMain(docs, code) {
+  var mainView = $("lineMainView"), talkView = $("lineTalkView");
+  if (talkView) talkView.style.display = "none";
+  if (mainView) mainView.style.display = "";
+  var list = $("lineList");
+  if (!list) return;
+  list.innerHTML = "";
+  /* ページ送り：メッセージの顔ぶれが変わったら先頭ページに戻します */
+  var pageKey = docs.length + ":" + (docs[0] ? docs[0].id : "") + ":" + (settings.lineGroupByChat ? "g" : "t");
+  if (lineState.pageKey !== pageKey) { lineState.pageKey = pageKey; lineState.page = 0; }
+  var totalItems, pageItems;
+  if (settings.lineGroupByChat) {
+    /* トーク表示：トークごとに1行（頭文字アイコン＋最後のメッセージ＋件数バッジ） */
+    var groups = lineGroupDocs(docs);
+    totalItems = groups.length;
+    var totalPages = Math.max(1, Math.ceil(totalItems / LINE_PAGE_SIZE));
+    if (lineState.page > totalPages - 1) lineState.page = totalPages - 1;
+    if (lineState.page < 0) lineState.page = 0;
+    pageItems = groups.slice(lineState.page * LINE_PAGE_SIZE, lineState.page * LINE_PAGE_SIZE + LINE_PAGE_SIZE);
+    pageItems.forEach(function (g) { list.appendChild(lineTalkRow(g)); });
+  } else {
+    /* 時間順表示：頭文字アイコン付きのコンパクトな1列リスト */
+    totalItems = docs.length;
+    var totalPagesF = Math.max(1, Math.ceil(totalItems / LINE_PAGE_SIZE));
+    if (lineState.page > totalPagesF - 1) lineState.page = totalPagesF - 1;
+    if (lineState.page < 0) lineState.page = 0;
+    pageItems = docs.slice(lineState.page * LINE_PAGE_SIZE, lineState.page * LINE_PAGE_SIZE + LINE_PAGE_SIZE);
+    pageItems.forEach(function (doc) { list.appendChild(lineFlatLi(doc, code)); });
+  }
+  var pages = Math.max(1, Math.ceil(totalItems / LINE_PAGE_SIZE));
+  var pager = $("linePager");
+  if (pager) {
+    pager.style.display = totalItems > LINE_PAGE_SIZE ? "flex" : "none";
+    $("linePageInfo").textContent = (lineState.page + 1) + " / " + pages + " ページ";
+    $("linePagePrev").disabled = lineState.page <= 0;
+    $("linePageNext").disabled = lineState.page >= pages - 1;
+  }
+}
+
+/* トークの中身（選んだトークのメッセージだけ）を描きます */
+function renderLineTalk(docs, code) {
+  var groups = lineGroupDocs(docs);
+  var g = null;
+  groups.forEach(function (gr) { if (gr.name === lineState.talkName) g = gr; });
+  if (!g) {
+    /* 開いていたトークが無くなったら（全部消したときなど）、一覧に戻ります */
+    lineState.view = "list";
+    lineState.talkName = null;
+    renderLineMain(docs, code);
+    return;
+  }
+  var mainView = $("lineMainView"), talkView = $("lineTalkView");
+  if (mainView) mainView.style.display = "none";
+  if (talkView) talkView.style.display = "";
+  var av = $("lineTalkAvatar");
+  av.innerHTML = "";
+  av.appendChild(lineAvatarEl(g.name));
+  $("lineTalkTitle").textContent = g.name;
+  $("lineTalkCount").textContent = g.docs.length + "件";
+  var list = $("lineTalkList");
+  list.innerHTML = "";
+  var talkKey = g.name + ":" + g.docs.length + ":" + (g.docs[0] ? g.docs[0].id : "");
+  if (lineState.talkKey !== talkKey) { lineState.talkKey = talkKey; lineState.talkPage = 0; }
+  var totalPages = Math.max(1, Math.ceil(g.docs.length / LINE_PAGE_SIZE));
+  if (lineState.talkPage > totalPages - 1) lineState.talkPage = totalPages - 1;
+  if (lineState.talkPage < 0) lineState.talkPage = 0;
+  var pageDocs = g.docs.slice(lineState.talkPage * LINE_PAGE_SIZE, lineState.talkPage * LINE_PAGE_SIZE + LINE_PAGE_SIZE);
+  pageDocs.forEach(function (doc) { list.appendChild(lineMsgLi(doc, code, false)); });
+  var pager = $("lineTalkPager");
+  if (pager) {
+    pager.style.display = g.docs.length > LINE_PAGE_SIZE ? "flex" : "none";
+    $("lineTalkPageInfo").textContent = (lineState.talkPage + 1) + " / " + totalPages + " ページ";
+    $("lineTalkPagePrev").disabled = lineState.talkPage <= 0;
+    $("lineTalkPageNext").disabled = lineState.talkPage >= totalPages - 1;
+  }
 }
 
 function lineRefreshSubscription() {
   if (!lineState.started) return;
   if (!lineState.user) { lineUnsubscribe(); updateLineIndicators(); return; }
-  var code = (settings.lineCode || "").trim();
+  var code = normalizeLineCode(settings.lineCode);
   if (!code) { lineUnsubscribe(); renderLineMsgs([], null); return; }
   if (lineState.unsub && lineState.subscribedCode === code) return;
   lineUnsubscribe();
@@ -5532,9 +5783,23 @@ $("linePagePrev").addEventListener("click", function () {
 $("linePageNext").addEventListener("click", function () {
   lineState.page++; renderLineMsgs(lineState.lastDocs, null);
 });
+$("lineTalkPagePrev").addEventListener("click", function () {
+  if (lineState.talkPage > 0) { lineState.talkPage--; renderLineMsgs(lineState.lastDocs, null); }
+});
+$("lineTalkPageNext").addEventListener("click", function () {
+  lineState.talkPage++; renderLineMsgs(lineState.lastDocs, null);
+});
+$("lineTalkBackBtn").addEventListener("click", function () {
+  lineState.view = "list";
+  lineState.talkName = null;
+  renderLineMsgs(lineState.lastDocs || [], null);
+});
 bindSeg($("lineViewSeg"), function (btn) {
   settings.lineGroupByChat = btn.getAttribute("data-lineview") === "group";
   saveJSON(LS.settings, settings);
+  /* 表示を切り替えたら、トークの中身を開いていた場合は一覧に戻ります */
+  lineState.view = "list";
+  lineState.talkName = null;
   syncLineViewSeg();
   renderLineMsgs(lineState.lastDocs || [], null);
 });
@@ -5549,7 +5814,7 @@ $("lineReadAllBtn").addEventListener("click", function () {
   if (!lineState.started || !lineState.db || lineState.deletingAll) return;
   var docs = lineState.lastDocs || [];
   if (!docs.length) return;
-  var code = (settings.lineCode || "").trim();
+  var code = normalizeLineCode(settings.lineCode);
   if (!code) return;
   if (!window.confirm(docs.length + "件ぜんぶ既読にして消す？（ボードから消えるだけで、LINEアプリのトークは消えません）")) return;
   var fs = lineState.mod.fs;
@@ -5582,8 +5847,8 @@ $("lineReadAllBtn").addEventListener("click", function () {
 });
 $("lineCodeForm").addEventListener("submit", function (e) {
   e.preventDefault();
-  settings.lineCode = $("lineCodeInput").value.trim();
-  $("lineCodeInput").value = settings.lineCode;   /* 空白を取り除いた形で表示もそろえる */
+  settings.lineCode = normalizeLineCode($("lineCodeInput").value);
+  $("lineCodeInput").value = settings.lineCode;   /* ハイフン・空白を取り除いて大文字にそろえた形で表示もそろえる */
   saveJSON(LS.settings, settings);
   $("lineCodeStatus").textContent = settings.lineCode ? "保存しました" : "コードを消しました";
   renderLineAuth();
@@ -6220,7 +6485,7 @@ updateSwDisplay();
 updatePomoDisplay();
 showTab("home");
 updateLineIndicators();
-if ((settings.lineCode || "").trim()) initLine(true);
+if (normalizeLineCode(settings.lineCode)) initLine(true);
 notifyStatusText();
 tick();
 loadWeather();
