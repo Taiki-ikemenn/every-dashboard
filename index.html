@@ -352,6 +352,14 @@
   .item-title { font-weight: 800; font-size: 1.05rem; overflow-wrap: anywhere; }
   .item-sub { color: var(--muted); font-weight: 600; font-size: .9rem; margin-top: 2px; overflow-wrap: anywhere; }
   .line-text { font-weight: 600; line-height: 1.7; overflow-wrap: anywhere; white-space: pre-wrap; margin-top: 4px; }
+  .item-list li.line-group-head {
+    display: flex; align-items: baseline; gap: 6px 12px; flex-wrap: wrap;
+    background: var(--accent-soft); border-bottom: none; border-radius: 12px;
+    padding: 10px 12px; margin-top: 16px;
+  }
+  .item-list li.line-group-head:first-child { margin-top: 2px; }
+  .line-group-name { font-weight: 800; font-size: 1.08rem; overflow-wrap: anywhere; flex: 1 1 auto; min-width: 0; }
+  .line-group-meta { color: var(--muted); font-weight: 700; font-size: .9rem; white-space: nowrap; }
   .item-list li .btn, .check-list li .btn { flex: 0 0 auto; }
   .note { color: var(--muted); font-size: .95rem; line-height: 1.8; font-weight: 600; overflow-wrap: anywhere; }
   .empty-note { overflow-wrap: anywhere; }
@@ -405,6 +413,7 @@
   .float-menu-inner::-webkit-scrollbar { display: none; }
   .float-menu-inner { min-width: 0; }
   .float-menu-inner button {
+    position: relative;
     flex: 0 0 72px; width: 72px; min-height: 56px;
     background: none; border: none; cursor: pointer; font: inherit;
     color: rgba(255, 248, 238, .72);
@@ -414,6 +423,14 @@
   }
   .float-menu-inner button svg { width: 24px; height: 24px; flex: 0 0 auto; }
   .float-menu-inner button.active { color: #ffffff; background: rgba(255, 255, 255, .18); }
+  .menu-line-badge {
+    position: absolute; top: 3px; right: 7px;
+    min-width: 22px; height: 22px; padding: 0 6px;
+    border-radius: 999px; background: #d92d20; color: #ffffff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .72rem; font-weight: 800; line-height: 1;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .3);
+  }
   .float-menu-close {
     flex: 0 0 auto; width: 56px; height: 56px; min-width: 56px; margin-left: 4px;
     border-radius: 50%; border: none; cursor: pointer;
@@ -542,6 +559,12 @@
   .tabvis-list input[type="checkbox"] { width: 30px; height: 30px; accent-color: var(--secondary); cursor: pointer; margin: 0; flex: 0 0 auto; }
   .tabvis-list li.fixed { opacity: .65; }
   .tabvis-list .fixed-note { font-size: .82rem; color: var(--muted); font-weight: 700; }
+  .tabvis-line-badge {
+    min-width: 24px; height: 24px; padding: 0 7px;
+    border-radius: 999px; background: #d92d20; color: #ffffff;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: .78rem; font-weight: 800; line-height: 1;
+  }
 
   /* ---------- 読みやすさ（写真・カメラ背景のとき） ---------- */
   html.photo-bg .card { font-weight: 600; text-shadow: 0 1px 2px rgba(255,255,255,.55), 0 0 8px rgba(255,255,255,.35); }
@@ -560,6 +583,12 @@
   .env-line { font-size: 1.1rem; font-weight: 800; line-height: 1.7; overflow-wrap: anywhere; }
   .env-line .env-advice { display: block; font-size: .95rem; font-weight: 700; color: var(--muted); }
   a.btn { text-decoration: none; }
+
+  /* ---------- ホームのLINE新着 ---------- */
+  .home-line-card { cursor: pointer; }
+  .home-line-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .home-line-status { font-size: 1.45rem; font-weight: 800; line-height: 1.45; margin-top: 6px; overflow-wrap: anywhere; }
+  .home-line-status.calm { color: var(--muted); font-size: 1.08rem; }
 
   /* ---------- ゴミ出し ---------- */
   .trash-today { font-size: 1.9rem; font-weight: 800; margin: 6px 0 2px; line-height: 1.4; overflow-wrap: anywhere; word-break: break-word; }
@@ -730,6 +759,11 @@
       <div class="next-label">今日のゴミ出し</div>
       <div class="trash-today" id="trashToday">読み込み中…</div>
       <div class="trash-tomorrow" id="trashTomorrow"></div>
+    </div>
+
+    <div class="card home-line-card" id="homeLineCard" style="display:none" role="button" tabindex="0" aria-label="LINEタブを開く">
+      <div class="next-label">LINE</div>
+      <div class="home-line-status calm" id="homeLineStatus">LINE：タブを開いてログインしてね</div>
     </div>
 
     <div class="card">
@@ -1198,6 +1232,10 @@
           </div>
         </div>
         <div id="lineMsgs" style="display:none">
+          <div class="seg" id="lineViewSeg" style="margin-top:12px;margin-bottom:2px">
+            <button type="button" data-lineview="group">トークごと</button>
+            <button type="button" data-lineview="time">時間順</button>
+          </div>
           <div class="btn-row" style="align-items:center;margin-top:12px">
             <p class="note" id="lineCount" style="font-weight:800"></p>
             <button class="btn small sub" type="button" id="lineReadAllBtn" style="display:none">まとめて既読にする</button>
@@ -1239,7 +1277,7 @@
         <li><label><input type="checkbox" id="tabvis-asmr"> ASMR</label></li>
         <li><label><input type="checkbox" id="tabvis-play"> あそび</label></li>
         <li><label><input type="checkbox" id="tabvis-trash"> ゴミ出し</label></li>
-        <li><label><input type="checkbox" id="tabvis-line"> LINE</label></li>
+        <li><label><input type="checkbox" id="tabvis-line"> LINE <span class="tabvis-line-badge" id="tabvisLineBadge" style="display:none" aria-label="LINEの新着件数"></span></label></li>
         <li class="fixed"><label><input type="checkbox" id="tabvis-settings" checked disabled> 設定 <span class="fixed-note">（常時表示）</span></label></li>
       </ul>
     </div>
@@ -1358,7 +1396,7 @@
     </div>
     <div class="card">
       <h2>このアプリについて</h2>
-      <p class="note">バージョン <span id="appVersion">v.1.7.1</span></p>
+      <p class="note">バージョン <span id="appVersion">v.1.7.3</span></p>
       <p class="note" style="margin-top:6px">メニューは、画面のどこでも下から上にスライドすると出ます。</p>
     </div>
     <div class="card">
@@ -1449,7 +1487,7 @@ var WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 
 /* ================= 保存 ================= */
 var LS = { settings: "ed_settings", events: "ed_events", reminders: "ed_reminders", schedule: "ed_schedule_by_date", checklistCustom: "ed_checklist_custom", checklistState: "ed_checklist_state", checklistHidden: "ed_checklist_hidden", memo: "ed_memo", trash: "ed_trash" };
-var APP_VERSION = "v.1.7.1";   /* バージョン（設定タブに表示します） */
+var APP_VERSION = "v.1.7.3";   /* バージョン（設定タブに表示します） */
 var TAB_DEFS = [
   { id: "home", label: "ホーム", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 11l9-8 9 8'/><path d='M5 10v10h14V10'/></svg>" },
   { id: "school", label: "学校", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20V8l8-5 8 5v12'/><path d='M2 20h20'/><path d='M10 20v-5h4v5'/></svg>" },
@@ -1500,6 +1538,7 @@ if (!/^\d{2}:\d{2}$/.test(settings.nightStart || "")) settings.nightStart = "21:
 if (!/^\d{2}:\d{2}$/.test(settings.nightEnd || "")) settings.nightEnd = "06:00";
 if (typeof settings.nightBrightness !== "number" || settings.nightBrightness < 20 || settings.nightBrightness > 100) settings.nightBrightness = 60;
 if (typeof settings.lineCode !== "string") settings.lineCode = "";   /* LINEのペアリングコード（この端末の中だけに保存） */
+if (typeof settings.lineGroupByChat !== "boolean") settings.lineGroupByChat = true;   /* LINEをトークごとにまとめて表示するか */
 
 var checklistCustom = loadJSON(LS.checklistCustom, []);
 if (!Array.isArray(checklistCustom)) checklistCustom = [];
@@ -1616,9 +1655,18 @@ function buildNav() {
     btn.setAttribute("data-tab", t.id);
     if (t.id === currentTab) btn.className = "active";
     btn.innerHTML = t.icon + "<span>" + esc(t.label) + "</span>";
+    if (t.id === "line") {
+      var lineBadge = document.createElement("span");
+      lineBadge.className = "menu-line-badge";
+      lineBadge.id = "lineMenuBadge";
+      lineBadge.style.display = "none";
+      lineBadge.setAttribute("aria-label", "LINEの新着件数");
+      btn.appendChild(lineBadge);
+    }
     btn.addEventListener("click", function () { showTab(t.id); });
     bar.appendChild(btn);
   });
+  if (typeof updateLineIndicators === "function") updateLineIndicators();
 }
 function showTab(id) {
   if (!tabEnabled(id)) id = "home";
@@ -4201,7 +4249,8 @@ function initMirrorAsmPlay() {
 }
 
 /* ================= LINE（Firestoreから受けるだけ・返信はできません） =================
-   Firebase の SDK は、LINEタブを初めて開いたときだけ読み込みます。
+   Firebase の SDK は、ペアリングコードがあるときは起動時に、ないときはLINEタブを初めて開いたときに読み込みます。
+   ホームの新着表示とLINEタブは、同じ認証状態・同じ購読を使います。
    ペアリングコードとメッセージは、Firebase 以外のどこにも送りません。 */
 var FIREBASE_CONFIG = {
   apiKey: "AIzaSyDNKPM8KCe6RGWuaQOUDorBtjCD3IGoe1E",
@@ -4211,10 +4260,44 @@ var FIREBASE_CONFIG = {
   messagingSenderId: "579819210756",
   appId: "1:579819210756:web:7eba19a9d4c2ac7697cd51"
 };
-var lineState = { started: false, loading: false, mod: null, auth: null, db: null, user: null, unsub: null, subscribedCode: null, lastDocs: [], deletingAll: false };
+var lineState = { started: false, loading: false, silentLoad: false, loadFailed: false, authChecked: false, count: null, mod: null, auth: null, db: null, user: null, unsub: null, subscribedCode: null, lastDocs: [], deletingAll: false };
 
 function lineSetStatus(msg) { var el = $("lineStatus"); if (el) el.textContent = msg || ""; }
 function lineSetAuthMsg(msg) { var el = $("lineAuthMsg"); if (el) el.textContent = msg || ""; }
+function updateLineIndicators() {
+  var code = (settings.lineCode || "").trim();
+  var hasCode = !!code;
+  var showBadge = !!(hasCode && lineState.user && typeof lineState.count === "number" && lineState.count > 0);
+  ["lineMenuBadge", "tabvisLineBadge"].forEach(function (badgeId) {
+    var badge = $(badgeId);
+    if (badge) {
+      badge.style.display = showBadge ? (badgeId === "lineMenuBadge" ? "flex" : "inline-flex") : "none";
+      badge.textContent = showBadge ? String(lineState.count) : "";
+    }
+  });
+  var card = $("homeLineCard"), status = $("homeLineStatus");
+  if (!card || !status) return;
+  if (!hasCode) {
+    card.style.display = "none";
+    return;
+  }
+  card.style.display = "";
+  status.classList.remove("calm");
+  if (!lineState.user) {
+    status.textContent = "LINE：タブを開いてログインしてね";
+    status.classList.add("calm");
+  } else if (typeof lineState.count === "number") {
+    if (lineState.count > 0) {
+      status.textContent = "LINE新着 " + lineState.count + "件";
+    } else {
+      status.textContent = "LINE新着 なし";
+      status.classList.add("calm");
+    }
+  } else {
+    status.textContent = "LINE新着 読み込み中…";
+    status.classList.add("calm");
+  }
+}
 function lineAuthErrorText(err) {
   if (!err) return "";
   var code = err.code || "";
@@ -4225,11 +4308,21 @@ function lineAuthErrorText(err) {
   return "ログインでエラーが出ました（" + (code || "不明") + "）";
 }
 
-function initLine() {
+function initLine(silent) {
   if (lineState.started) { renderLineAuth(); lineRefreshSubscription(); return; }
-  if (lineState.loading) return;
+  if (lineState.loading) {
+    if (!silent) {
+      /* 起動時の静かな読み込み中にLINEタブが開かれたら、失敗時はタブ側へ知らせます */
+      lineState.silentLoad = false;
+      lineSetStatus("読み込み中…");
+    }
+    return;
+  }
   lineState.loading = true;
-  lineSetStatus("読み込み中…");
+  lineState.silentLoad = !!silent;
+  lineState.loadFailed = false;
+  if (!silent) lineSetStatus("読み込み中…");
+  updateLineIndicators();
   var base = "https://www.gstatic.com/firebasejs/10.12.5/";
   Promise.all([
     import(base + "firebase-app.js"),
@@ -4243,6 +4336,7 @@ function initLine() {
     lineState.db = fsMod.getFirestore(app);
     lineState.started = true;
     lineState.loading = false;
+    lineState.silentLoad = false;
     lineSetStatus("");
     /* リダイレクトでログインした結果を確認します */
     authMod.getRedirectResult(lineState.auth).then(function (res) {
@@ -4250,13 +4344,20 @@ function initLine() {
     }).catch(function (err) { lineSetAuthMsg(lineAuthErrorText(err)); });
     authMod.onAuthStateChanged(lineState.auth, function (user) {
       lineState.user = user || null;
+      lineState.authChecked = true;
+      lineState.loadFailed = false;
       renderLineAuth();
       lineRefreshSubscription();
+      updateLineIndicators();
     });
     renderLineAuth();
   }).catch(function () {
+    var wasSilent = lineState.silentLoad;
     lineState.loading = false;
-    lineSetStatus("LINEを読み込めませんでした。ネットにつながっているか確認して、もう一度LINEタブを開いてね。");
+    lineState.silentLoad = false;
+    lineState.loadFailed = true;
+    if (!wasSilent) lineSetStatus("LINEを読み込めませんでした。ネットにつながっているか確認して、もう一度LINEタブを開いてね。");
+    updateLineIndicators();
   });
 }
 
@@ -4274,11 +4375,13 @@ function renderLineAuth() {
     out.style.display = "";
     inn.style.display = "none";
   }
+  updateLineIndicators();
 }
 
 function lineUnsubscribe() {
   if (lineState.unsub) { try { lineState.unsub(); } catch (e) { /* そのまま */ } lineState.unsub = null; }
   lineState.subscribedCode = null;
+  lineState.count = null;
 }
 
 function lineMsgTime(data) {
@@ -4298,6 +4401,74 @@ function lineFmtTime(ms) {
   return (d.getMonth() + 1) + "/" + d.getDate() + " " + hm;
 }
 
+/* LINEの表示切り替え（トークごと／時間順）の選択状態をボタンに反映します */
+function syncLineViewSeg() {
+  var seg = $("lineViewSeg");
+  if (!seg) return;
+  seg.querySelectorAll("button").forEach(function (btn) {
+    btn.classList.toggle("active", (btn.getAttribute("data-lineview") === "group") === !!settings.lineGroupByChat);
+  });
+}
+
+/* 1件分のメッセージ行を作ります。showChat が false のときはトーク名の見出しを省きます（トークごと表示用） */
+function lineMsgLi(doc, code, showChat) {
+  var data = doc.data || {};
+  var li = document.createElement("li");
+  var main = document.createElement("div");
+  main.className = "item-main";
+  if (showChat) {
+    var title = document.createElement("div");
+    title.className = "item-title";
+    title.textContent = data.chat || "（トーク名なし）";
+    main.appendChild(title);
+  }
+  var sub = document.createElement("div");
+  sub.className = "item-sub";
+  var who = data.sender ? String(data.sender) : "";
+  var when = lineFmtTime(lineMsgTime(data));
+  sub.textContent = (who && when) ? who + " ・ " + when : (who || when);
+  var body = document.createElement("div");
+  body.className = "line-text";
+  body.textContent = data.text !== null && data.text !== undefined ? String(data.text) : "";
+  main.appendChild(sub);
+  main.appendChild(body);
+  var del = document.createElement("button");
+  del.type = "button";
+  del.className = "btn small danger";
+  del.textContent = "消す";
+  del.addEventListener("click", function () {
+    if (!lineState.started || !lineState.db) return;
+    var fs = lineState.mod.fs;
+    fs.deleteDoc(fs.doc(lineState.db, "lineRelay", code, "msgs", doc.id)).catch(function (err) {
+      if (err && err.code === "permission-denied") {
+        $("lineListMsg").textContent = "消せませんでした。ログイン中のアカウントが、nicehome+と同じか確認してね";
+      } else {
+        $("lineListMsg").textContent = "消せませんでした。しばらくしてから、もう一度押してね";
+      }
+    });
+  });
+  li.appendChild(main);
+  li.appendChild(del);
+  return li;
+}
+
+/* メッセージをトークごとにまとめます。docs は新しい順に並んでいる前提で、
+   グループ内も新しい順のまま、グループは一番新しいメッセージの時刻が新しい順に並べます */
+function lineGroupDocs(docs) {
+  var map = {}, groups = [];
+  docs.forEach(function (doc) {
+    var data = doc.data || {};
+    var raw = (data.chat === null || data.chat === undefined) ? "" : String(data.chat).trim();
+    var name = raw || "その他";
+    if (!map[name]) { map[name] = { name: name, docs: [], latest: 0 }; groups.push(map[name]); }
+    map[name].docs.push(doc);
+    var t = lineMsgTime(data);
+    if (t > map[name].latest) map[name].latest = t;
+  });
+  groups.sort(function (a, b) { return b.latest - a.latest; });
+  return groups;
+}
+
 function renderLineMsgs(docs, errMsg) {
   var list = $("lineList");
   if (!list) return;
@@ -4305,6 +4476,8 @@ function renderLineMsgs(docs, errMsg) {
   $("lineCount").textContent = docs.length ? docs.length + "件" : "";
   $("lineEmpty").style.display = docs.length ? "none" : "";
   $("lineListMsg").textContent = errMsg || "";
+  /* ホームとメニューも、LINEタブと同じこの件数を使います。読み込みエラーのときは件数を確定しません */
+  lineState.count = errMsg ? null : docs.length;
   /* まとめて既読ボタン：表示中のメッセージがあるときだけ出します */
   lineState.lastDocs = docs;
   var readAllBtn = $("lineReadAllBtn");
@@ -4314,53 +4487,39 @@ function renderLineMsgs(docs, errMsg) {
     readAllBtn.textContent = lineState.deletingAll ? "消しています…" : "まとめて既読にする";
   }
   var code = (settings.lineCode || "").trim();
-  docs.forEach(function (doc) {
-    var data = doc.data || {};
-    var li = document.createElement("li");
-    var main = document.createElement("div");
-    main.className = "item-main";
-    var title = document.createElement("div");
-    title.className = "item-title";
-    title.textContent = data.chat || "（トーク名なし）";
-    var sub = document.createElement("div");
-    sub.className = "item-sub";
-    var who = data.sender ? String(data.sender) : "";
-    var when = lineFmtTime(lineMsgTime(data));
-    sub.textContent = (who && when) ? who + " ・ " + when : (who || when);
-    var body = document.createElement("div");
-    body.className = "line-text";
-    body.textContent = data.text !== null && data.text !== undefined ? String(data.text) : "";
-    main.appendChild(title);
-    main.appendChild(sub);
-    main.appendChild(body);
-    var del = document.createElement("button");
-    del.type = "button";
-    del.className = "btn small danger";
-    del.textContent = "消す";
-    del.addEventListener("click", function () {
-      if (!lineState.started || !lineState.db) return;
-      var fs = lineState.mod.fs;
-      fs.deleteDoc(fs.doc(lineState.db, "lineRelay", code, "msgs", doc.id)).catch(function (err) {
-        if (err && err.code === "permission-denied") {
-          $("lineListMsg").textContent = "消せませんでした。ログイン中のアカウントが、nicehome+と同じか確認してね";
-        } else {
-          $("lineListMsg").textContent = "消せませんでした。しばらくしてから、もう一度押してね";
-        }
-      });
+  syncLineViewSeg();
+  if (settings.lineGroupByChat && docs.length) {
+    /* トークごと表示：トーク名の見出し＋件数＋一番新しい時刻を出して、その下にメッセージを並べます */
+    lineGroupDocs(docs).forEach(function (g) {
+      var head = document.createElement("li");
+      head.className = "line-group-head";
+      var nm = document.createElement("span");
+      nm.className = "line-group-name";
+      nm.textContent = g.name;
+      var meta = document.createElement("span");
+      meta.className = "line-group-meta";
+      var lt = lineFmtTime(g.latest);
+      meta.textContent = g.docs.length + "件" + (lt ? " ・ " + lt : "");
+      head.appendChild(nm);
+      head.appendChild(meta);
+      list.appendChild(head);
+      g.docs.forEach(function (doc) { list.appendChild(lineMsgLi(doc, code, false)); });
     });
-    li.appendChild(main);
-    li.appendChild(del);
-    list.appendChild(li);
-  });
+  } else {
+    /* 時間順表示：今までどおりの1列のリストです */
+    docs.forEach(function (doc) { list.appendChild(lineMsgLi(doc, code, true)); });
+  }
+  updateLineIndicators();
 }
 
 function lineRefreshSubscription() {
   if (!lineState.started) return;
-  if (!lineState.user) { lineUnsubscribe(); return; }
+  if (!lineState.user) { lineUnsubscribe(); updateLineIndicators(); return; }
   var code = (settings.lineCode || "").trim();
   if (!code) { lineUnsubscribe(); renderLineMsgs([], null); return; }
   if (lineState.unsub && lineState.subscribedCode === code) return;
   lineUnsubscribe();
+  updateLineIndicators();
   lineState.subscribedCode = code;
   var fs = lineState.mod.fs;
   var q = fs.query(
@@ -4415,6 +4574,20 @@ $("lineLogoutBtn").addEventListener("click", function () {
   lineState.mod.auth.signOut(lineState.auth).catch(function () { /* そのまま */ });
 });
 $("lineGoSettingsBtn").addEventListener("click", function () { showTab("settings"); });
+/* LINEの表示切り替え（トークごと／時間順）。選んだ表示は設定に保存します */
+bindSeg($("lineViewSeg"), function (btn) {
+  settings.lineGroupByChat = btn.getAttribute("data-lineview") === "group";
+  saveJSON(LS.settings, settings);
+  syncLineViewSeg();
+  renderLineMsgs(lineState.lastDocs || [], null);
+});
+$("homeLineCard").addEventListener("click", function () { showTab("line"); });
+$("homeLineCard").addEventListener("keydown", function (e) {
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    showTab("line");
+  }
+});
 $("lineReadAllBtn").addEventListener("click", function () {
   if (!lineState.started || !lineState.db || lineState.deletingAll) return;
   var docs = lineState.lastDocs || [];
@@ -4484,6 +4657,8 @@ timerSetMinutes(5);
 updateSwDisplay();
 updatePomoDisplay();
 showTab("home");
+updateLineIndicators();
+if ((settings.lineCode || "").trim()) initLine(true);
 notifyStatusText();
 tick();
 loadWeather();
