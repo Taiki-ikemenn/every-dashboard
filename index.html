@@ -834,6 +834,15 @@
   .line-pager { display: flex; align-items: center; gap: 12px; margin-top: 10px; flex: 0 0 auto; }
   .line-page-info { font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
 
+  /* ニュース：見出し一覧（ページ送り、スクロールなし） */
+  #page-news > .card { flex: 1 1 auto; display: flex; flex-direction: column; }
+  .news-list { list-style: none; margin-top: 4px; flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+  .news-list li { flex: 1 1 0; min-height: 0; display: flex; align-items: center; border-bottom: 1px solid var(--border); }
+  .news-list li:last-child { border-bottom: none; }
+  .news-list a { display: block; width: 100%; padding: 8px 4px; color: inherit; text-decoration: none; }
+  .news-title { font-weight: 800; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .news-meta { margin-top: 3px; font-size: .82rem; color: var(--muted); font-weight: 700; }
+
   /* ゲーム */
   #gameHomeCard, #gameStage { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
   #gameBody { min-height: 0; }
@@ -1518,6 +1527,31 @@
     </div>
   </section>
 
+  <!-- ============ ニュース ============ -->
+  <section class="tab-page" id="page-news">
+    <div class="card">
+      <h2>ニュース</h2>
+      <div class="seg" id="newsCatSeg" style="margin-top:12px;margin-bottom:2px">
+        <button type="button" data-newscat="top">主要</button>
+        <button type="button" data-newscat="nation">社会</button>
+        <button type="button" data-newscat="business">経済</button>
+        <button type="button" data-newscat="sports">スポーツ</button>
+        <button type="button" data-newscat="technology">テクノロジー</button>
+      </div>
+      <div class="btn-row" style="align-items:center;margin-top:12px">
+        <button class="btn small sub" type="button" id="newsRefreshBtn">更新</button>
+        <p class="note" id="newsUpdated" style="font-weight:800"></p>
+      </div>
+      <p class="note" id="newsStatus" style="margin-top:10px">ニュースタブを開くと読み込みます。</p>
+      <ul class="news-list" id="newsList"></ul>
+      <div class="line-pager" id="newsPager" style="display:none">
+        <button class="btn ghost small" type="button" id="newsPagePrev">‹ 前へ</button>
+        <span class="line-page-info" id="newsPageInfo"></span>
+        <button class="btn ghost small" type="button" id="newsPageNext">次へ ›</button>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ 設定 ============ -->
   <section class="tab-page" id="page-settings">
     <div class="subpage" data-label="表示">
@@ -1574,6 +1608,7 @@
         <li><label><input type="checkbox" id="tabvis-game"> ゲーム</label></li>
         <li><label><input type="checkbox" id="tabvis-trash"> ゴミ出し</label></li>
         <li><label><input type="checkbox" id="tabvis-line"> LINE <span class="tabvis-line-badge" id="tabvisLineBadge" style="display:none" aria-label="LINEの新着件数"></span></label></li>
+        <li><label><input type="checkbox" id="tabvis-news"> ニュース</label></li>
         <li class="fixed"><label><input type="checkbox" id="tabvis-settings" checked disabled> 設定 <span class="fixed-note">（常時表示）</span></label></li>
       </ul>
     </div>
@@ -1683,7 +1718,7 @@
 <div class="card">
       <h2>このアプリについて</h2>
       <p class="note">アプリ名：毎日ダッシュボード</p>
-      <p class="note" style="margin-top:6px">バージョン <span id="appVersion">v.1.9.1</span></p>
+      <p class="note" style="margin-top:6px">バージョン <span id="appVersion">v.1.9.2</span></p>
       <p class="note" style="margin-top:6px">メニューは、画面のどこでも下から上にスライドすると出ます。</p>
     </div>
 <div class="card">
@@ -1777,7 +1812,7 @@ var WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 
 /* ================= 保存 ================= */
 var LS = { settings: "ed_settings", events: "ed_events", reminders: "ed_reminders", schedule: "ed_schedule_by_date", checklistCustom: "ed_checklist_custom", checklistState: "ed_checklist_state", checklistHidden: "ed_checklist_hidden", memo: "ed_memo", trash: "ed_trash" };
-var APP_VERSION = "v.1.9.1";   /* バージョン（設定タブに表示します） */
+var APP_VERSION = "v.1.9.2";   /* バージョン（設定タブに表示します） */
 var TAB_DEFS = [
   { id: "home", label: "ホーム", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 11l9-8 9 8'/><path d='M5 10v10h14V10'/></svg>" },
   { id: "school", label: "学校", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20V8l8-5 8 5v12'/><path d='M2 20h20'/><path d='M10 20v-5h4v5'/></svg>" },
@@ -1793,9 +1828,10 @@ var TAB_DEFS = [
   { id: "game", label: "ゲーム", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='2' y='7' width='20' height='11' rx='5'/><path d='M7.5 10.8v3.4M5.8 12.5h3.4'/><circle cx='16.2' cy='11.3' r='1' fill='currentColor' stroke='none'/><circle cx='18.3' cy='14' r='1' fill='currentColor' stroke='none'/></svg>" },
   { id: "trash", label: "ゴミ出し", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 7h16'/><path d='M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2'/><path d='M6.5 7l1 12a2 2 0 0 0 2 1.8h5a2 2 0 0 0 2-1.8l1-12'/><path d='M10.2 11v5.5M13.8 11v5.5'/></svg>" },
   { id: "line", label: "LINE", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='4.5' width='18' height='12.5' rx='5'/><path d='M8.5 16.8L7 20.5l4.2-3.4'/><circle cx='8' cy='10.8' r='1.1' fill='currentColor' stroke='none'/><circle cx='12' cy='10.8' r='1.1' fill='currentColor' stroke='none'/><circle cx='16' cy='10.8' r='1.1' fill='currentColor' stroke='none'/></svg>" },
+  { id: "news", label: "ニュース", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 5h13v13.5A1.5 1.5 0 0 1 15.5 20H6a2 2 0 0 1-2-2z'/><path d='M17 9h2.2A1.8 1.8 0 0 1 21 10.8V17a3 3 0 0 1-3 3'/><path d='M7.5 9h6M7.5 12.5h6M7.5 16h4'/></svg>" },
   { id: "settings", label: "設定", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='3.2'/><path d='M19 12a7 7 0 0 0-.14-1.4l2.1-1.63-2-3.46-2.49 1a7 7 0 0 0-2.42-1.4L13.66 2.6h-3.32l-.39 2.51a7 7 0 0 0-2.42 1.4l-2.49-1-2 3.46 2.1 1.63A7 7 0 0 0 5 12c0 .48.05.94.14 1.4l-2.1 1.63 2 3.46 2.49-1a7 7 0 0 0 2.42 1.4l.39 2.51h3.32l.39-2.51a7 7 0 0 0 2.42-1.4l2.49 1 2-3.46-2.1-1.63c.09-.46.14-.92.14-1.4z'/></svg>" }
 ];
-var DEFAULT_TABS = { home: true, school: true, events: true, reminders: true, weather: true, checklist: true, timer: false, memo: false, calendar: false, mirror: true, asmr: true, game: true, trash: true, line: true, settings: true };
+var DEFAULT_TABS = { home: true, school: true, events: true, reminders: true, weather: true, checklist: true, timer: false, memo: false, calendar: false, mirror: true, asmr: true, game: true, trash: true, line: true, news: true, settings: true };
 function loadJSON(key, fallback) {
   try {
     var raw = localStorage.getItem(key);
@@ -2004,6 +2040,7 @@ function showTab(id) {
   hideFloatMenu();
   if (id !== "mirror") stopMirror();
   if (id === "line") initLine();
+  if (id === "news") initNews();
   window.scrollTo(0, 0);
   scheduleAdapt();
 }
@@ -5182,6 +5219,171 @@ function renderAll() {
   renderTabVis();
   buildNav();
 }
+
+/* ================= ニュース（Google News RSS を rss2json 経由で取得） ================= */
+var NEWS_FEEDS = {
+  top: "https://news.google.com/rss?hl=ja&gl=JP&ceid=JP:ja",
+  nation: "https://news.google.com/rss/headlines/section/topic/NATION?hl=ja&gl=JP&ceid=JP:ja",
+  business: "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=ja&gl=JP&ceid=JP:ja",
+  sports: "https://news.google.com/rss/headlines/section/topic/SPORTS?hl=ja&gl=JP&ceid=JP:ja",
+  technology: "https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=ja&gl=JP&ceid=JP:ja"
+};
+var NEWS_PAGE_SIZE = 6;
+var NEWS_STALE_MS = 30 * 60 * 1000;
+/* 取得できた見出しはメモリの中だけに覚えます（端末には保存しません） */
+var newsState = { cat: "top", page: 0, cache: {}, loading: false };
+
+function syncNewsSeg() {
+  var seg = $("newsCatSeg");
+  if (!seg) return;
+  seg.querySelectorAll("button").forEach(function (btn) {
+    btn.classList.toggle("active", btn.getAttribute("data-newscat") === newsState.cat);
+  });
+}
+
+/* rss2json の pubDate（UTC表記）を Date にします */
+function newsParseDate(s) {
+  if (!s) return null;
+  var str = String(s);
+  var iso = str.replace(" ", "T");
+  if (!/[zZ]|[+-]\d{2}:?\d{2}$/.test(iso)) iso += "Z";
+  var d = new Date(iso);
+  return isNaN(d.getTime()) ? null : d;
+}
+
+/* 見出しの時刻表示（何時何分／何分前・何時間前） */
+function newsTimeText(d) {
+  if (!d) return "";
+  var hm = pad(d.getHours()) + ":" + pad(d.getMinutes());
+  var diff = Date.now() - d.getTime();
+  if (diff >= 0 && diff < 60 * 60 * 1000) return Math.max(1, Math.floor(diff / 60000)) + "分前（" + hm + "）";
+  if (diff >= 0 && diff < 24 * 60 * 60 * 1000) return Math.floor(diff / 3600000) + "時間前（" + hm + "）";
+  var now = new Date();
+  if (d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate()) return hm;
+  return (d.getMonth() + 1) + "/" + d.getDate() + " " + hm;
+}
+
+/* Google News の見出しは「タイトル - 媒体名」の形なので、後ろを媒体名に分けます */
+function newsSplitTitle(raw) {
+  var title = String(raw || "").trim();
+  var idx = title.lastIndexOf(" - ");
+  if (idx > 0 && title.length - idx <= 30) {
+    return { title: title.slice(0, idx), source: title.slice(idx + 3) };
+  }
+  return { title: title, source: "" };
+}
+
+function renderNews() {
+  syncNewsSeg();
+  var entry = newsState.cache[newsState.cat];
+  var list = $("newsList");
+  var pager = $("newsPager");
+  list.innerHTML = "";
+  if (!entry || !entry.items.length) {
+    pager.style.display = "none";
+    $("newsUpdated").textContent = "";
+    return;
+  }
+  var totalPages = Math.max(1, Math.ceil(entry.items.length / NEWS_PAGE_SIZE));
+  if (newsState.page >= totalPages) newsState.page = totalPages - 1;
+  if (newsState.page < 0) newsState.page = 0;
+  var pageItems = entry.items.slice(newsState.page * NEWS_PAGE_SIZE, newsState.page * NEWS_PAGE_SIZE + NEWS_PAGE_SIZE);
+  pageItems.forEach(function (item) {
+    var li = document.createElement("li");
+    var a = document.createElement("a");
+    a.href = item.link;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    var titleEl = document.createElement("div");
+    titleEl.className = "news-title";
+    titleEl.textContent = item.title;
+    a.appendChild(titleEl);
+    var meta = [];
+    if (item.source) meta.push(item.source);
+    var t = newsTimeText(item.date);
+    if (t) meta.push(t);
+    if (meta.length) {
+      var metaEl = document.createElement("div");
+      metaEl.className = "news-meta";
+      metaEl.textContent = meta.join("・");
+      a.appendChild(metaEl);
+    }
+    li.appendChild(a);
+    list.appendChild(li);
+  });
+  pager.style.display = entry.items.length > NEWS_PAGE_SIZE ? "flex" : "none";
+  $("newsPageInfo").textContent = (newsState.page + 1) + " / " + totalPages + " ページ";
+  $("newsPagePrev").disabled = newsState.page <= 0;
+  $("newsPageNext").disabled = newsState.page >= totalPages - 1;
+  var f = new Date(entry.fetchedAt);
+  $("newsUpdated").textContent = pad(f.getHours()) + "時" + pad(f.getMinutes()) + "分更新";
+}
+
+function loadNews() {
+  if (newsState.loading) return;
+  var cat = newsState.cat;
+  var entry = newsState.cache[cat];
+  newsState.loading = true;
+  var btn = $("newsRefreshBtn");
+  btn.disabled = true;
+  $("newsStatus").textContent = entry && entry.items.length ? "新しいニュースを読み込んでいます…" : "ニュースを読み込んでいます…";
+  var apiUrl = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(NEWS_FEEDS[cat]);
+  fetch(apiUrl).then(function (res) {
+    if (!res.ok) throw new Error("http " + res.status);
+    return res.json();
+  }).then(function (json) {
+    if (!json || json.status !== "ok" || !Array.isArray(json.items)) throw new Error("bad data");
+    var items = [];
+    json.items.forEach(function (it) {
+      if (!it || !it.title || !it.link) return;
+      var parts = newsSplitTitle(it.title);
+      items.push({ title: parts.title, source: parts.source, link: it.link, date: newsParseDate(it.pubDate) });
+    });
+    if (!items.length) throw new Error("empty");
+    newsState.cache[cat] = { items: items, fetchedAt: Date.now() };
+    newsState.loading = false;
+    btn.disabled = false;
+    $("newsStatus").textContent = "";
+    if (newsState.cat === cat) { newsState.page = 0; renderNews(); }
+  }).catch(function () {
+    newsState.loading = false;
+    btn.disabled = false;
+    var cur = newsState.cache[newsState.cat];
+    if (cur && cur.items.length) {
+      $("newsStatus").textContent = "新しいニュースを読み込めませんでした。前のニュースを表示しています。";
+      renderNews();
+    } else {
+      $("newsStatus").textContent = "ニュースを読み込めませんでした。インターネットに接続しているか確かめて、「更新」を押してもう一度試してね。";
+      renderNews();
+    }
+  });
+}
+
+/* ニュースタブを開いたとき：初めてなら取得、30分より古ければ自動で更新します */
+function initNews() {
+  syncNewsSeg();
+  var entry = newsState.cache[newsState.cat];
+  if (!entry) { loadNews(); return; }
+  renderNews();
+  if (Date.now() - entry.fetchedAt > NEWS_STALE_MS) loadNews();
+}
+
+bindSeg($("newsCatSeg"), function (btn) {
+  var cat = btn.getAttribute("data-newscat");
+  if (!cat || cat === newsState.cat) { syncNewsSeg(); return; }
+  newsState.cat = cat;
+  newsState.page = 0;
+  syncNewsSeg();
+  if (newsState.cache[cat]) { renderNews(); if (Date.now() - newsState.cache[cat].fetchedAt > NEWS_STALE_MS) loadNews(); }
+  else { $("newsList").innerHTML = ""; $("newsPager").style.display = "none"; $("newsUpdated").textContent = ""; loadNews(); }
+});
+$("newsRefreshBtn").addEventListener("click", function () { loadNews(); });
+$("newsPagePrev").addEventListener("click", function () {
+  if (newsState.page > 0) { newsState.page--; renderNews(); }
+});
+$("newsPageNext").addEventListener("click", function () {
+  newsState.page++; renderNews();
+});
 
 $("evDate").value = todayKey();
 $("rmDate").value = todayKey();
