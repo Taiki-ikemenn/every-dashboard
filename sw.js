@@ -1,10 +1,11 @@
 "use strict";
 
 /* 毎日ダッシュボード Service Worker */
-var CACHE_NAME = "every-dashboard-v13";
+var CACHE_NAME = "every-dashboard-v14";
 var APP_SHELL = [
   "./",
   "./index.html",
+  "./games.js",
   "./manifest.webmanifest",
   "./icon.svg",
   "./image.png"
