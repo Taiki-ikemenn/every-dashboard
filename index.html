@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="毎日">
-<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="apple-touch-icon" sizes="180x180" href="image.png">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -75,10 +75,7 @@
     --danger: #b3543f;
     --wood: linear-gradient(120deg, #0b1220 0%, #1e3a8a 34%, #2563eb 62%, #38bdf8 100%);
   }
-  html[data-theme="skyblue"] .drawer { background: #111827; color: #e0f2fe; }
-  html[data-theme="skyblue"] .drawer-head .drawer-title { color: #7dd3fc; }
-  html[data-theme="skyblue"] .drawer-list button { background: #e0f2fe; }
-  html[data-theme="skyblue"] .drawer-list button.active { background: #2563eb; border-color: #2563eb; color: #f0f9ff; }
+  html[data-theme="skyblue"] .float-menu { background: rgba(11, 18, 32, .92); color: #e0f2fe; }
 
   /* ---------- 背景の写真（パススルー風） ---------- */
   body.photo-bg {
@@ -108,12 +105,20 @@
   .bg-alpha-row input[type="range"] { flex: 1 1 auto; padding: 0; }
   .bg-alpha-row .bg-alpha-val { font-weight: 800; font-variant-numeric: tabular-nums; min-width: 52px; text-align: right; }
 
+  /* ---------- 背景レイヤー（写真・カメラ映像） ---------- */
+  #bgLayer { position: fixed; inset: 0; z-index: -1; overflow: hidden; display: none; }
+  #bgLayer.on { display: block; }
+  #bgLayer img, #bgLayer video {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; transform-origin: center center;
+  }
+
   body {
     font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", sans-serif;
     background: var(--bg);
     color: var(--text);
     min-height: 100vh;
-    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+    padding-bottom: calc(40px + env(safe-area-inset-bottom));
   }
 
   .wrap { max-width: 1060px; margin: 0 auto; padding: 20px 18px 10px; }
@@ -266,75 +271,53 @@
   .switch input:checked + .track::before { transform: translateX(24px); }
   .is-off { opacity: .5; }
 
-  /* ---------- メニューボタン・ドロワー ---------- */
-  .menu-btn {
-    margin-left: auto; flex: 0 0 auto;
-    font: inherit; font-weight: 800; font-size: 1.05rem; cursor: pointer;
-    background: rgba(255, 250, 240, .18); color: #fff8ee;
-    border: 2px solid rgba(255, 250, 240, .55); border-radius: 14px;
-    padding: 12px 18px; min-height: 52px;
-    display: flex; align-items: center; gap: 9px;
+  /* ---------- フローティングメニュー（普段は隠れていて、下からスワイプで ふわっと表示） ---------- */
+  .menu-handle {
+    position: fixed; left: 50%; transform: translateX(-50%);
+    bottom: calc(4px + env(safe-area-inset-bottom)); z-index: 60;
+    width: 72px; height: 16px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
   }
-  .menu-btn:active { transform: translateY(1px); }
-  .drawer-overlay {
-    position: fixed; inset: 0; z-index: 80;
-    background: rgba(61, 44, 30, .45);
-    opacity: 0; pointer-events: none; transition: opacity .25s;
+  .menu-handle::before {
+    content: ""; width: 48px; height: 5px; border-radius: 999px;
+    background: rgba(130, 108, 84, .5); box-shadow: 0 1px 4px rgba(0, 0, 0, .18);
   }
-  .drawer-overlay.open { opacity: 1; pointer-events: auto; }
-  .drawer {
-    position: fixed; top: 0; right: 0; bottom: 0; z-index: 90;
-    width: min(340px, 86vw);
-    background: var(--bg); color: var(--text);
-    box-shadow: -8px 0 28px rgba(80, 52, 28, .3);
-    transform: translateX(105%); transition: transform .28s ease;
-    display: flex; flex-direction: column;
-    padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
-    overflow-y: auto;
+  .float-menu {
+    position: fixed; left: 50%; z-index: 95;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    max-width: min(1060px, 95vw);
+    background: rgba(22, 18, 14, .88); color: #fff8ee;
+    border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 999px;
+    box-shadow: 0 16px 38px rgba(0, 0, 0, .38);
+    display: flex; align-items: center; gap: 4px;
+    padding: 8px 10px;
+    opacity: 0; pointer-events: none;
+    transform: translate(-50%, 26px);
+    transition: opacity .3s ease, transform .3s ease;
+    -webkit-backdrop-filter: blur(12px) saturate(1.2);
+    backdrop-filter: blur(12px) saturate(1.2);
   }
-  .drawer.open { transform: translateX(0); }
-  .drawer-head {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 6px 6px 14px; border-bottom: 2px solid var(--border); margin-bottom: 12px;
+  .float-menu.open { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+  .float-menu-inner { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+  .float-menu-inner::-webkit-scrollbar { display: none; }
+  .float-menu-inner button {
+    flex: 0 0 auto; background: none; border: none; cursor: pointer; font: inherit;
+    color: rgba(255, 248, 238, .72);
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: 8px 11px; border-radius: 999px;
+    font-size: .72rem; font-weight: 700; white-space: nowrap;
   }
-  .drawer-head .drawer-title { font-size: 1.25rem; font-weight: 800; color: var(--accent-dark); letter-spacing: .05em; }
-  .drawer-close {
-    font: inherit; font-weight: 800; cursor: pointer;
-    background: var(--accent-soft); color: var(--accent-dark);
-    border: none; border-radius: 12px; padding: 10px 16px; min-height: 48px;
+  .float-menu-inner button svg { width: 26px; height: 26px; }
+  .float-menu-inner button.active { color: #ffffff; background: rgba(255, 255, 255, .18); }
+  .float-menu-close {
+    flex: 0 0 auto; width: 42px; height: 42px; margin-left: 4px;
+    border-radius: 50%; border: none; cursor: pointer;
+    background: rgba(255, 255, 255, .15); color: #ffffff;
+    font-size: 1.35rem; font-weight: 800; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
   }
-  .drawer-list { list-style: none; display: grid; gap: 8px; }
-  .drawer-list button {
-    width: 100%; font: inherit; cursor: pointer; text-align: left;
-    display: flex; align-items: center; gap: 14px;
-    padding: 16px 16px; min-height: 60px;
-    background: var(--card); color: var(--text);
-    border: 2px solid var(--border); border-radius: 16px;
-    font-size: 1.12rem; font-weight: 800;
-  }
-  .drawer-list button svg { width: 28px; height: 28px; flex: 0 0 auto; }
-  .drawer-list button.active { background: var(--accent); border-color: var(--accent); color: #fff8ee; }
-
-  /* ---------- タブバー ---------- */
-  .tabbar {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
-    background: rgba(255, 253, 248, .96);
-    border-top: 1px solid var(--border);
-    box-shadow: 0 -4px 16px rgba(90, 62, 32, .08);
-    padding-bottom: env(safe-area-inset-bottom);
-    backdrop-filter: blur(8px);
-  }
-  .tabbar-inner { max-width: 1060px; margin: 0 auto; display: flex; overflow-x: auto; }
-  .tabbar button {
-    flex: 1 0 64px; background: none; border: none; cursor: pointer; font: inherit;
-    padding: 10px 2px 12px; color: var(--muted);
-    display: flex; flex-direction: column; align-items: center; gap: 3px;
-    font-size: .78rem; font-weight: 700;
-  }
-  .tabbar button svg { width: 26px; height: 26px; }
-  .tabbar button.active { color: var(--accent-dark); }
-  .tabbar button.active .tab-ico { background: var(--accent-soft); }
-  .tab-ico { border-radius: 12px; padding: 4px 12px; display: flex; }
+  .float-menu-close:active { transform: translateY(1px); }
 
   .tab-page { display: none; }
   .tab-page.active { display: block; }
@@ -407,6 +390,8 @@
   }
   .preset-row button.active { background: var(--accent); border-color: var(--accent); color: #fff8ee; }
   .timer-msg { text-align: center; font-size: 1.15rem; font-weight: 800; color: var(--accent-dark); min-height: 1.6em; margin-top: 10px; }
+  .pomo-phase { text-align: center; font-size: 1.35rem; font-weight: 800; color: var(--accent); letter-spacing: .1em; margin-top: 4px; }
+  .pomo-count { text-align: center; font-size: 1rem; font-weight: 700; color: var(--muted); margin-top: 6px; }
 
   /* ---------- メモ ---------- */
   textarea.memo-area {
@@ -451,6 +436,10 @@
 </style>
 </head>
 <body>
+<div id="bgLayer" aria-hidden="true">
+  <img id="bgImg" alt="">
+  <video id="bgVideo" autoplay muted playsinline></video>
+</div>
 <div class="wrap">
 
   <div class="app-header">
@@ -461,10 +450,6 @@
       <h1>毎日ダッシュボード</h1>
       <p>家族みんなの毎日ボード</p>
     </div>
-    <button type="button" class="menu-btn" id="menuBtn" aria-label="メニューを開く">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-      メニュー
-    </button>
   </div>
 
   <!-- ============ ホーム ============ -->
@@ -667,7 +652,7 @@
           <button class="btn" type="submit">追加する</button>
         </div>
       </form>
-      <p class="note" style="margin-top:10px">チェックは毎日自動でリセットされます。追加した持ち物はずっと残ります。</p>
+      <p class="note" style="margin-top:10px">チェックは毎日自動でリセットされます。持ち物は「消す」ボタンで削除できます。削除した持ち物は、次の日も出てきません。</p>
     </div>
   </section>
 
@@ -694,6 +679,27 @@
         <button class="btn ghost" type="button" id="timerResetBtn">リセット</button>
       </div>
       <div class="timer-msg" id="timerMsg"></div>
+    </div>
+    <div class="card">
+      <h2>ポモドーロ</h2>
+      <div class="pomo-phase" id="pomoPhase">集中の時間</div>
+      <div class="timer-display" id="pomoDisplay">25:00</div>
+      <div class="pomo-count" id="pomoCount">今は 1 セット目（完了 0 セット）</div>
+      <div style="margin-top:12px">
+        <label class="f-label" for="pomoPreset">時間の組み合わせ</label>
+        <select id="pomoPreset">
+          <option value="25-5" selected>集中 25分 ／ 休憩 5分</option>
+          <option value="15-3">集中 15分 ／ 休憩 3分</option>
+          <option value="50-10">集中 50分 ／ 休憩 10分</option>
+        </select>
+      </div>
+      <div class="btn-row" style="margin-top:14px">
+        <button class="btn" type="button" id="pomoStartBtn">スタート</button>
+        <button class="btn sub" type="button" id="pomoPauseBtn">止める</button>
+        <button class="btn ghost" type="button" id="pomoResetBtn">リセット</button>
+      </div>
+      <div class="timer-msg" id="pomoMsg"></div>
+      <p class="note">集中の時間が終わると自動で休憩が始まり、休憩が終わると次の集中が始まります。終わるたびに通知でも知らせます。</p>
     </div>
     <div class="card">
       <h2>ストップウォッチ</h2>
@@ -772,22 +778,42 @@
       </div>
     </div>
     <div class="card">
-      <h2>背景の写真</h2>
-      <p class="note">iPadを固定する壁の写真を選ぶと、その写真が背景になって、壁に溶け込むようなパススルー風の見た目になります。写真はこの端末の中（IndexedDB）にだけ保存されます。</p>
-      <div style="margin-top:12px">
-        <label class="f-label" for="bgPhotoInput">写真を選ぶ</label>
-        <input type="file" id="bgPhotoInput" accept="image/*">
+      <h2>背景</h2>
+      <p class="note">背景の種類を選べます。「写真」は、iPadを固定する壁の写真を背景にして、壁に溶け込むようなパススルー風の見た目になります。「カメラ（リアルタイム）」は、iPadのカメラの映像をそのまま背景に映すので、周りの様子とそのまま重なります。写真はこの端末の中（IndexedDB）にだけ保存されます。</p>
+      <div class="seg" id="bgModeSeg" style="margin-top:12px">
+        <button type="button" data-bgmode="none">なし</button>
+        <button type="button" data-bgmode="photo">写真</button>
+        <button type="button" data-bgmode="camera">カメラ（リアルタイム）</button>
       </div>
-      <p class="note" id="bgPhotoStatus" style="margin-top:10px">写真は設定されていません。</p>
-      <div class="btn-row" style="margin-top:12px">
-        <button class="btn danger" type="button" id="bgPhotoRemove">写真をやめる</button>
+      <div id="bgPhotoControls">
+        <div style="margin-top:12px">
+          <label class="f-label" for="bgPhotoInput">写真を選ぶ</label>
+          <input type="file" id="bgPhotoInput" accept="image/*">
+        </div>
+        <p class="note" id="bgPhotoStatus" style="margin-top:10px">写真は設定されていません。</p>
+        <div class="btn-row" style="margin-top:12px">
+          <button class="btn danger" type="button" id="bgPhotoRemove">写真をやめる</button>
+        </div>
+      </div>
+      <div id="bgCameraControls" style="display:none">
+        <p class="note" id="bgCameraStatus" style="margin-top:10px">カメラは止まっています。</p>
+        <div class="btn-row" style="margin-top:12px">
+          <button class="btn" type="button" id="bgCameraStartBtn">カメラを始める</button>
+          <button class="btn ghost" type="button" id="bgCameraStopBtn">カメラを止める</button>
+        </div>
+        <p class="note" style="margin-top:8px">カメラの映像はこの端末の中だけで使われ、どこにも送られません。画面が隠れるとカメラは止まり、戻ると自動で再開します。</p>
+      </div>
+      <div class="bg-alpha-row">
+        <label class="f-label" for="bgScaleRange" style="margin-bottom:0">背景の大きさ</label>
+        <input type="range" id="bgScaleRange" min="50" max="200" step="5" value="100">
+        <span class="bg-alpha-val" id="bgScaleVal">100%</span>
       </div>
       <div class="bg-alpha-row">
         <label class="f-label" for="bgAlphaRange" style="margin-bottom:0">背景の見え方（カードの不透明度）</label>
         <input type="range" id="bgAlphaRange" min="30" max="95" step="1" value="78">
         <span class="bg-alpha-val" id="bgAlphaVal">78%</span>
       </div>
-      <p class="note" style="margin-top:8px">写真の明るい所では黒い文字、暗い所では白い文字に自動で切り替わって、見やすくなります。</p>
+      <p class="note" style="margin-top:8px">背景の明るい所では黒い文字、暗い所では白い文字に自動で切り替わって、見やすくなります。</p>
     </div>
     <div class="card">
       <h2>文字の大きさ</h2>
@@ -812,6 +838,10 @@
       </form>
     </div>
     <div class="card">
+      <h2>このアプリについて</h2>
+      <p class="note">バージョン <span id="appVersion">v.1.3.0</span></p>
+    </div>
+    <div class="card">
       <h2>ホーム画面への追加</h2>
       <p class="note">iPadのSafariでこのページを開いて、<strong>共有ボタン → 「ホーム画面に追加」</strong>を押すと、アプリのようにホーム画面から開けるようになります。</p>
       <p class="note" style="margin-top:10px">設定や予定は、この端末（iPad）の中だけに保存されます。インターネットに送られることはありません。</p>
@@ -819,20 +849,12 @@
   </section>
 </div>
 
-<!-- ============ メニュードロワー ============ -->
-<div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="drawer" id="drawer" aria-label="メニュー">
-  <div class="drawer-head">
-    <span class="drawer-title">メニュー</span>
-    <button type="button" class="drawer-close" id="drawerClose">閉じる</button>
-  </div>
-  <ul class="drawer-list" id="drawerList"></ul>
-</aside>
-
-<!-- ============ タブバー ============ -->
-<nav class="tabbar" aria-label="メニュー">
-  <div class="tabbar-inner" id="tabbarInner"></div>
-</nav>
+<!-- ============ フローティングメニュー（普段は非表示・下からスワイプで表示） ============ -->
+<div class="menu-handle" id="menuHandle" aria-hidden="true"></div>
+<div class="float-menu" id="floatMenu" aria-label="メニュー">
+  <div class="float-menu-inner" id="floatMenuInner"></div>
+  <button type="button" class="float-menu-close" id="floatMenuClose" aria-label="メニューを閉じる">×</button>
+</div>
 
 <script>
 "use strict";
@@ -883,7 +905,8 @@ var TYPE_LABEL = { normal: "通常日課", a: "A日課", off: "お休み" };
 var WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 
 /* ================= 保存 ================= */
-var LS = { settings: "ed_settings", events: "ed_events", reminders: "ed_reminders", schedule: "ed_schedule_by_date", checklistCustom: "ed_checklist_custom", checklistState: "ed_checklist_state", memo: "ed_memo" };
+var LS = { settings: "ed_settings", events: "ed_events", reminders: "ed_reminders", schedule: "ed_schedule_by_date", checklistCustom: "ed_checklist_custom", checklistState: "ed_checklist_state", checklistHidden: "ed_checklist_hidden", memo: "ed_memo" };
+var APP_VERSION = "v.1.3.0";   /* バージョン（設定タブに表示します） */
 var TAB_DEFS = [
   { id: "home", label: "ホーム", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 11l9-8 9 8'/><path d='M5 10v10h14V10'/></svg>" },
   { id: "school", label: "学校", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20V8l8-5 8 5v12'/><path d='M2 20h20'/><path d='M10 20v-5h4v5'/></svg>" },
@@ -921,11 +944,15 @@ TAB_DEFS.forEach(function (t) {
 });
 settings.tabs.home = true;
 settings.tabs.settings = true;
+if (["none", "photo", "camera"].indexOf(settings.bgMode) === -1) settings.bgMode = "none";
+if (typeof settings.bgScale !== "number" || settings.bgScale < 50 || settings.bgScale > 200) settings.bgScale = 100;
 
 var checklistCustom = loadJSON(LS.checklistCustom, []);
 if (!Array.isArray(checklistCustom)) checklistCustom = [];
 var checklistState = loadJSON(LS.checklistState, {});
 if (typeof checklistState !== "object" || checklistState === null) checklistState = {};
+var checklistHidden = loadJSON(LS.checklistHidden, []);
+if (!Array.isArray(checklistHidden)) checklistHidden = [];
 
 var events = loadJSON(LS.events, []);
 if (!Array.isArray(events)) events = [];
@@ -1026,29 +1053,17 @@ function tabEnabled(id) {
   return settings.tabs[id] !== false;
 }
 function buildNav() {
-  var bar = $("tabbarInner");
+  var bar = $("floatMenuInner");
   bar.innerHTML = "";
-  var drawerList = $("drawerList");
-  drawerList.innerHTML = "";
   TAB_DEFS.forEach(function (t) {
     if (!tabEnabled(t.id)) return;
     var btn = document.createElement("button");
     btn.type = "button";
     btn.setAttribute("data-tab", t.id);
     if (t.id === currentTab) btn.className = "active";
-    btn.innerHTML = "<span class='tab-ico'>" + t.icon + "</span>" + esc(t.label);
+    btn.innerHTML = t.icon + "<span>" + esc(t.label) + "</span>";
     btn.addEventListener("click", function () { showTab(t.id); });
     bar.appendChild(btn);
-
-    var li = document.createElement("li");
-    var dBtn = document.createElement("button");
-    dBtn.type = "button";
-    dBtn.setAttribute("data-tab", t.id);
-    if (t.id === currentTab) dBtn.className = "active";
-    dBtn.innerHTML = t.icon + "<span>" + esc(t.label) + "</span>";
-    dBtn.addEventListener("click", function () { showTab(t.id); });
-    li.appendChild(dBtn);
-    drawerList.appendChild(li);
   });
 }
 function showTab(id) {
@@ -1058,27 +1073,64 @@ function showTab(id) {
   var page = $("page-" + id);
   if (page) page.classList.add("active");
   document.querySelectorAll("[data-tab]").forEach(function (b) {
-    if (b.closest(".tabbar") || b.closest(".drawer")) {
+    if (b.closest(".float-menu")) {
       b.classList.toggle("active", b.getAttribute("data-tab") === id);
     }
   });
-  closeDrawer();
+  hideFloatMenu();
   window.scrollTo(0, 0);
   scheduleAdapt();
 }
-function openDrawer() {
-  $("drawer").classList.add("open");
-  $("drawerOverlay").classList.add("open");
+/* 普段は隠れているフローティングメニュー（下から上に少しスワイプすると ふわっと出てきます） */
+var floatMenuTimer = null;
+function showFloatMenu() {
+  $("floatMenu").classList.add("open");
+  resetFloatMenuTimer();
 }
-function closeDrawer() {
-  var d = $("drawer");
-  if (d) d.classList.remove("open");
-  var o = $("drawerOverlay");
-  if (o) o.classList.remove("open");
+function hideFloatMenu() {
+  var m = $("floatMenu");
+  if (m) m.classList.remove("open");
+  if (floatMenuTimer) { clearTimeout(floatMenuTimer); floatMenuTimer = null; }
 }
-$("menuBtn").addEventListener("click", openDrawer);
-$("drawerClose").addEventListener("click", closeDrawer);
-$("drawerOverlay").addEventListener("click", closeDrawer);
+function resetFloatMenuTimer() {
+  if (floatMenuTimer) clearTimeout(floatMenuTimer);
+  floatMenuTimer = setTimeout(hideFloatMenu, 6000);
+}
+$("floatMenuClose").addEventListener("click", hideFloatMenu);
+$("floatMenu").addEventListener("pointerdown", resetFloatMenuTimer);
+$("menuHandle").addEventListener("click", showFloatMenu);
+/* 画面の下の方から上に少しでもスワイプしたらメニューを出す */
+var swipeStart = null;
+document.addEventListener("touchstart", function (e) {
+  if (e.touches.length === 1) {
+    var t = e.touches[0];
+    swipeStart = { x: t.clientX, y: t.clientY, nearBottom: t.clientY > window.innerHeight - 48 };
+  }
+}, { passive: true });
+document.addEventListener("touchmove", function (e) {
+  if (!swipeStart) return;
+  var t = e.touches[0];
+  var dy = swipeStart.y - t.clientY;
+  var dx = Math.abs(t.clientX - swipeStart.x);
+  if (swipeStart.nearBottom && dy > 24 && dx < 80) {
+    showFloatMenu();
+    swipeStart = null;
+  }
+}, { passive: true });
+document.addEventListener("touchend", function () { swipeStart = null; }, { passive: true });
+/* マウスでも試せるように（下の方から上にドラッグで出す） */
+var mouseSwipe = null;
+document.addEventListener("mousedown", function (e) {
+  mouseSwipe = { x: e.clientX, y: e.clientY, nearBottom: e.clientY > window.innerHeight - 48 };
+});
+document.addEventListener("mousemove", function (e) {
+  if (!mouseSwipe) return;
+  if (mouseSwipe.nearBottom && (mouseSwipe.y - e.clientY) > 24) {
+    showFloatMenu();
+    mouseSwipe = null;
+  }
+});
+document.addEventListener("mouseup", function () { mouseSwipe = null; });
 
 /* 設定：タブの表示チェック */
 function renderTabVis() {
@@ -1225,6 +1277,11 @@ bindSeg($("scheduleSeg"), function (btn) { setScheduleType(todayKey(), btn.getAt
 bindSeg($("settingsScheduleSeg"), function (btn) { setScheduleType(todayKey(), btn.getAttribute("data-type")); });
 
 /* ================= 予定タブ ================= */
+function deleteEvent(id) {
+  events = events.filter(function (e) { return e.id !== id; });
+  saveJSON(LS.events, events);
+  renderEvents();
+}
 function renderEvents() {
   var nowKey = todayKey();
   var upcoming = events.filter(function (ev) {
@@ -1244,11 +1301,7 @@ function renderEvents() {
     del.type = "button";
     del.className = "btn danger small";
     del.textContent = "消す";
-    del.addEventListener("click", function () {
-      events = events.filter(function (e) { return e.id !== ev.id; });
-      saveJSON(LS.events, events);
-      renderEvents();
-    });
+    del.addEventListener("click", function () { deleteEvent(ev.id); });
     li.appendChild(del);
     list.appendChild(li);
   });
@@ -1484,6 +1537,9 @@ function applySettings() {
   $("bgAlphaRange").value = settings.bgAlpha;
   $("bgAlphaVal").textContent = settings.bgAlpha + "%";
   $("departureInput").value = settings.departure || "";
+  var verEl = $("appVersion");
+  if (verEl) verEl.textContent = APP_VERSION;
+  renderBgSettings();
   var line = $("departureLine");
   if (settings.departure) {
     line.style.display = "block";
@@ -1573,22 +1629,42 @@ function applyPhotoBlob(blob) {
     bgPhotoCanvas.width = img.naturalWidth;
     bgPhotoCanvas.height = img.naturalHeight;
     bgPhotoCanvas.getContext("2d").drawImage(img, 0, 0);
-    document.body.style.backgroundImage = "url(" + bgObjectUrl + ")";
-    document.body.classList.add("photo-bg");
-    document.documentElement.classList.add("photo-bg");
-    setBgStatus("写真を設定しています。壁に溶け込むパススルー風の背景になっています。");
+    $("bgImg").src = bgObjectUrl;
+    if (settings.bgMode === "photo") {
+      showBgLayer("photo");
+      setBgStatus("写真を設定しています。壁に溶け込むパススルー風の背景になっています。");
+    }
     scheduleAdapt();
   };
   img.onerror = function () { setBgStatus("写真を読み込めませんでした。別の写真で試してね。"); };
   img.src = bgObjectUrl;
 }
 function clearPhotoBg() {
-  document.body.style.backgroundImage = "";
-  document.body.classList.remove("photo-bg");
-  document.documentElement.classList.remove("photo-bg");
   bgPhotoImg = null;
   bgPhotoCanvas = null;
   if (bgObjectUrl) { URL.revokeObjectURL(bgObjectUrl); bgObjectUrl = ""; }
+  var img = $("bgImg");
+  if (img) img.removeAttribute("src");
+  if (settings.bgMode === "photo") hideBgLayer();
+  setBgStatus("写真は設定されていません。");
+}
+function applyBgScale() {
+  var s = (settings.bgScale || 100) / 100;
+  var img = $("bgImg"), vid = $("bgVideo");
+  if (img) img.style.transform = "scale(" + s + ")";
+  if (vid) vid.style.transform = "scale(" + s + ")";
+}
+function showBgLayer(kind) {
+  var layer = $("bgLayer");
+  if (!layer) return;
+  layer.classList.add("on");
+  $("bgImg").style.display = (kind === "photo") ? "block" : "none";
+  $("bgVideo").style.display = (kind === "camera") ? "block" : "none";
+  document.body.classList.add("photo-bg");
+  document.documentElement.classList.add("photo-bg");
+  applyBgScale();
+}
+function clearAdaptClasses() {
   document.querySelectorAll(".card.adapt-dark, .card.adapt-light, .app-header.adapt-dark, .app-header.adapt-light").forEach(function (el) {
     el.classList.remove("adapt-dark");
     el.classList.remove("adapt-light");
@@ -1596,22 +1672,58 @@ function clearPhotoBg() {
     el.style.removeProperty("--muted");
     el.style.removeProperty("--accent-dark");
   });
-  setBgStatus("写真は設定されていません。");
+}
+function hideBgLayer() {
+  var layer = $("bgLayer");
+  if (layer) layer.classList.remove("on");
+  document.body.classList.remove("photo-bg");
+  document.documentElement.classList.remove("photo-bg");
+  clearAdaptClasses();
 }
 function loadPhotoBg() {
   idbGet("bgPhoto").then(function (blob) {
-    if (blob) applyPhotoBlob(blob);
+    if (blob) {
+      if (settings.bgMode === "none" && !settings.bgModeChosen) {
+        /* 前のバージョンで写真だけを保存していた場合は、写真モードとして引き継ぐ */
+        settings.bgMode = "photo";
+        saveJSON(LS.settings, settings);
+        renderBgSettings();
+      }
+      applyPhotoBlob(blob);
+    }
   }).catch(function () { /* IndexedDBが使えない環境では写真なしで動く */ });
 }
 /* 写真の明暗を約10pxごとにサンプルし、カードごとに文字色を切り替える */
+var bgVideoCanvas = null;
+function currentBgSource() {
+  /* カメラ表示中は、今の映像フレームを canvas に描いて使う */
+  if (settings.bgMode === "camera" && cameraActive) {
+    var v = $("bgVideo");
+    if (v && v.videoWidth && v.videoHeight) {
+      if (!bgVideoCanvas) bgVideoCanvas = document.createElement("canvas");
+      if (bgVideoCanvas.width !== v.videoWidth || bgVideoCanvas.height !== v.videoHeight) {
+        bgVideoCanvas.width = v.videoWidth;
+        bgVideoCanvas.height = v.videoHeight;
+      }
+      try { bgVideoCanvas.getContext("2d").drawImage(v, 0, 0); } catch (e) { return null; }
+      return { canvas: bgVideoCanvas, w: v.videoWidth, h: v.videoHeight };
+    }
+    return null;
+  }
+  if (bgPhotoImg && bgPhotoCanvas) {
+    return { canvas: bgPhotoCanvas, w: bgPhotoImg.naturalWidth, h: bgPhotoImg.naturalHeight };
+  }
+  return null;
+}
 function computeAdapt() {
-  if (!bgPhotoImg || !bgPhotoCanvas) return;
-  var iw = bgPhotoImg.naturalWidth, ih = bgPhotoImg.naturalHeight;
+  var srcBg = currentBgSource();
+  if (!srcBg) return;
+  var iw = srcBg.w, ih = srcBg.h;
   if (!iw || !ih) return;
   var vw = window.innerWidth, vh = window.innerHeight;
-  var scale = Math.max(vw / iw, vh / ih);           /* background-size: cover */
+  var scale = Math.max(vw / iw, vh / ih) * ((settings.bgScale || 100) / 100);  /* cover × 背景の大きさ */
   var offX = (vw - iw * scale) / 2, offY = (vh - ih * scale) / 2;
-  var ctx = bgPhotoCanvas.getContext("2d");
+  var ctx = srcBg.canvas.getContext("2d");
   var els = document.querySelectorAll(".card, .app-header");
   els.forEach(function (el) {
     var rect = el.getBoundingClientRect();
@@ -1654,7 +1766,9 @@ function computeAdapt() {
 }
 var adaptTimer = null;
 function scheduleAdapt() {
-  if (!bgPhotoImg) return;
+  if (settings.bgMode === "photo" && !bgPhotoImg) return;
+  if (settings.bgMode === "camera" && !cameraActive) return;
+  if (settings.bgMode !== "photo" && settings.bgMode !== "camera") return;
   if (adaptTimer) clearTimeout(adaptTimer);
   adaptTimer = setTimeout(function () {
     requestAnimationFrame(computeAdapt);
@@ -1677,6 +1791,10 @@ $("bgPhotoInput").addEventListener("change", function () {
     URL.revokeObjectURL(url);
     canvas.toBlob(function (blob) {
       if (!blob) { setBgStatus("写真の保存に失敗しました。"); return; }
+      settings.bgMode = "photo";
+      settings.bgModeChosen = true;
+      saveJSON(LS.settings, settings);
+      renderBgSettings();
       idbSet("bgPhoto", blob).then(function () {
         applyPhotoBlob(blob);
       }).catch(function () {
@@ -1694,7 +1812,11 @@ $("bgPhotoInput").addEventListener("change", function () {
 $("bgPhotoRemove").addEventListener("click", function () {
   idbDel("bgPhoto").catch(function () { /* 消えなくても表示は戻す */ });
   $("bgPhotoInput").value = "";
+  settings.bgMode = "none";
+  settings.bgModeChosen = true;
+  saveJSON(LS.settings, settings);
   clearPhotoBg();
+  renderBgSettings();
 });
 $("bgAlphaRange").addEventListener("input", function () {
   settings.bgAlpha = parseInt($("bgAlphaRange").value, 10) || 78;
@@ -1702,6 +1824,125 @@ $("bgAlphaRange").addEventListener("input", function () {
   document.documentElement.style.setProperty("--glass-alpha", (settings.bgAlpha / 100).toString());
   $("bgAlphaVal").textContent = settings.bgAlpha + "%";
 });
+
+/* ================= 背景の種類・大きさ・カメラ（リアルタイム） ================= */
+function setCamStatus(text) {
+  var el = $("bgCameraStatus");
+  if (el) el.textContent = text;
+}
+function renderBgSettings() {
+  var seg = $("bgModeSeg");
+  if (seg) {
+    seg.querySelectorAll("button").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-bgmode") === settings.bgMode);
+    });
+  }
+  var pc = $("bgPhotoControls");
+  if (pc) pc.style.display = (settings.bgMode === "photo") ? "block" : "none";
+  var cc = $("bgCameraControls");
+  if (cc) cc.style.display = (settings.bgMode === "camera") ? "block" : "none";
+  var sr = $("bgScaleRange");
+  if (sr) { sr.value = settings.bgScale; $("bgScaleVal").textContent = settings.bgScale + "%"; }
+}
+function applyBgMode() {
+  renderBgSettings();
+  if (settings.bgMode === "photo") {
+    stopCamera();
+    if (bgPhotoImg) { showBgLayer("photo"); scheduleAdapt(); }
+    else loadPhotoBg();
+  } else if (settings.bgMode === "camera") {
+    startCamera();
+  } else {
+    stopCamera();
+    hideBgLayer();
+  }
+}
+bindSeg($("bgModeSeg"), function (btn) {
+  settings.bgMode = btn.getAttribute("data-bgmode");
+  settings.bgModeChosen = true;
+  saveJSON(LS.settings, settings);
+  applyBgMode();
+});
+$("bgScaleRange").addEventListener("input", function () {
+  settings.bgScale = parseInt($("bgScaleRange").value, 10) || 100;
+  saveJSON(LS.settings, settings);
+  $("bgScaleVal").textContent = settings.bgScale + "%";
+  applyBgScale();
+  scheduleAdapt();
+});
+
+/* ---- カメラ（リアルタイム背景） ---- */
+var cameraStream = null;
+var cameraActive = false;
+var cameraResume = false;
+var cameraAdaptTimer = null;
+function startCamera() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    setCamStatus("このブラウザはカメラに対応していません。");
+    return;
+  }
+  if (cameraActive) { showBgLayer("camera"); return; }
+  setCamStatus("カメラを始めています…");
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false })
+    .catch(function () {
+      return navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+    })
+    .then(function (stream) {
+      if (settings.bgMode !== "camera") {
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        return;
+      }
+      cameraStream = stream;
+      cameraActive = true;
+      var v = $("bgVideo");
+      v.srcObject = stream;
+      var p = v.play();
+      if (p && p.catch) p.catch(function () { /* 自動再生できなくても映像が出る場合がある */ });
+      showBgLayer("camera");
+      setCamStatus("カメラの映像を背景に表示しています。");
+      if (cameraAdaptTimer) clearInterval(cameraAdaptTimer);
+      cameraAdaptTimer = setInterval(function () {
+        if (cameraActive && !document.hidden) scheduleAdapt();
+      }, 2000);
+      scheduleAdapt();
+    })
+    .catch(function () {
+      setCamStatus("カメラを使えませんでした。iPadの「設定 → プライバシーとセキュリティ → カメラ」や、Safariのカメラ許可を確認してね。");
+    });
+}
+function stopCamera() {
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(function (t) { t.stop(); });
+    cameraStream = null;
+  }
+  cameraActive = false;
+  var v = $("bgVideo");
+  if (v) v.srcObject = null;
+  if (cameraAdaptTimer) { clearInterval(cameraAdaptTimer); cameraAdaptTimer = null; }
+  if (settings.bgMode !== "camera") setCamStatus("カメラは止まっています。");
+}
+$("bgCameraStartBtn").addEventListener("click", function () {
+  if (settings.bgMode !== "camera") {
+    settings.bgMode = "camera";
+    settings.bgModeChosen = true;
+    saveJSON(LS.settings, settings);
+  }
+  applyBgMode();
+});
+$("bgCameraStopBtn").addEventListener("click", function () {
+  stopCamera();
+  setCamStatus("カメラを止めました。もう一度始めるときは「カメラを始める」を押してね。");
+});
+/* 画面が隠れたらカメラを止めて電池を節約し、戻ってきたら再開する */
+document.addEventListener("visibilitychange", function () {
+  if (document.hidden) {
+    if (cameraActive) { cameraResume = true; stopCamera(); }
+  } else if (cameraResume && settings.bgMode === "camera") {
+    cameraResume = false;
+    startCamera();
+  }
+});
+
 
 /* ================= 天気（Open-Meteo） ================= */
 var WEATHER_CODES = {
@@ -1853,7 +2094,7 @@ function renderChecklist() {
   var key = todayKey();
   var state = checklistState[key];
   if (typeof state !== "object" || state === null) state = {};
-  var items = DEFAULT_CHECK_ITEMS.concat(checklistCustom);
+  var items = DEFAULT_CHECK_ITEMS.filter(function (d) { return checklistHidden.indexOf(d.id) === -1; }).concat(checklistCustom);
   var list = $("checkList");
   list.innerHTML = "";
   var doneCount = 0;
@@ -1885,19 +2126,24 @@ function renderChecklist() {
     label.appendChild(chk);
     label.appendChild(span);
     li.appendChild(label);
-    var isCustom = checklistCustom.some(function (c) { return c.id === item.id; });
-    if (isCustom) {
-      var del = document.createElement("button");
-      del.type = "button";
-      del.className = "btn danger small";
-      del.textContent = "消す";
-      del.addEventListener("click", function () {
+    var del = document.createElement("button");
+    del.type = "button";
+    del.className = "btn danger small";
+    del.textContent = "消す";
+    del.setAttribute("aria-label", item.label + "を消す");
+    del.addEventListener("click", function () {
+      var isCustomItem = checklistCustom.some(function (c) { return c.id === item.id; });
+      if (isCustomItem) {
         checklistCustom = checklistCustom.filter(function (c) { return c.id !== item.id; });
         saveJSON(LS.checklistCustom, checklistCustom);
-        renderChecklist();
-      });
-      li.appendChild(del);
-    }
+      } else {
+        /* 最初からある持ち物は「隠した持ち物リスト」に保存して、毎日リセットされても出てこないようにする */
+        if (checklistHidden.indexOf(item.id) === -1) checklistHidden.push(item.id);
+        saveJSON(LS.checklistHidden, checklistHidden);
+      }
+      renderChecklist();
+    });
+    li.appendChild(del);
     list.appendChild(li);
   });
   var left = items.length - doneCount;
@@ -2025,7 +2271,82 @@ $("swResetBtn").addEventListener("click", function () {
   swStartAt = 0;
   updateSwDisplay();
 });
-setInterval(function () { updateTimerDisplay(); updateSwDisplay(); }, 200);
+/* ================= ポモドーロ ================= */
+var POMO_PRESETS = {
+  "25-5": { focus: 25, rest: 5 },
+  "15-3": { focus: 15, rest: 3 },
+  "50-10": { focus: 50, rest: 10 }
+};
+var pomo = { phase: "focus", running: false, endAt: 0, remainingMs: 25 * 60000, cycles: 0, preset: "25-5" };
+function pomoPhaseMs() {
+  var p = POMO_PRESETS[pomo.preset] || POMO_PRESETS["25-5"];
+  return (pomo.phase === "focus" ? p.focus : p.rest) * 60000;
+}
+function pomoResetAll() {
+  pomo.phase = "focus";
+  pomo.running = false;
+  pomo.endAt = 0;
+  pomo.cycles = 0;
+  pomo.remainingMs = pomoPhaseMs();
+  $("pomoMsg").textContent = "";
+  $("pomoDisplay").classList.remove("flash");
+  updatePomoDisplay();
+}
+function pomoAdvance() {
+  var finished = pomo.phase;
+  if (finished === "focus") {
+    pomo.phase = "rest";
+    $("pomoMsg").textContent = "集中お疲れ様！休憩の時間だよ";
+    showNotify("ポモドーロ：休憩の時間", "集中の時間が終わりました。休憩してね。");
+  } else {
+    pomo.phase = "focus";
+    pomo.cycles++;
+    $("pomoMsg").textContent = "休憩終わり！次の集中を始めるよ";
+    showNotify("ポモドーロ：集中の時間", "休憩が終わりました。次の集中を始めます。");
+  }
+  pomo.remainingMs = pomoPhaseMs();
+  pomo.endAt = Date.now() + pomo.remainingMs;
+  pomo.running = true;
+  var disp = $("pomoDisplay");
+  disp.classList.remove("flash");
+  void disp.offsetWidth; /* アニメーションを最初から */
+  disp.classList.add("flash");
+}
+function updatePomoDisplay() {
+  if (pomo.running) {
+    var left = pomo.endAt - Date.now();
+    if (left <= 0) {
+      pomoAdvance();
+      left = pomo.endAt - Date.now();
+    }
+    pomo.remainingMs = Math.max(0, left);
+  }
+  $("pomoDisplay").textContent = fmtTimer(pomo.remainingMs);
+  $("pomoPhase").textContent = pomo.phase === "focus" ? "集中の時間" : "休憩の時間";
+  $("pomoCount").textContent = "今は " + (pomo.cycles + 1) + " セット目（完了 " + pomo.cycles + " セット）";
+}
+$("pomoPreset").addEventListener("change", function () {
+  pomo.preset = $("pomoPreset").value;
+  pomoResetAll();
+});
+$("pomoStartBtn").addEventListener("click", function () {
+  if (pomo.running) return;
+  if (pomo.remainingMs <= 0) pomo.remainingMs = pomoPhaseMs();
+  pomo.endAt = Date.now() + pomo.remainingMs;
+  pomo.running = true;
+  $("pomoMsg").textContent = "";
+  $("pomoDisplay").classList.remove("flash");
+  updatePomoDisplay();
+});
+$("pomoPauseBtn").addEventListener("click", function () {
+  if (!pomo.running) return;
+  pomo.remainingMs = Math.max(0, pomo.endAt - Date.now());
+  pomo.running = false;
+  updatePomoDisplay();
+});
+$("pomoResetBtn").addEventListener("click", pomoResetAll);
+
+setInterval(function () { updateTimerDisplay(); updateSwDisplay(); updatePomoDisplay(); }, 200);
 
 /* ================= メモ ================= */
 var memoSaveTimer = null;
@@ -2111,6 +2432,12 @@ function renderCalDayList() {
     var sub = (timeKindOf(ev) === "time") ? ev.time + " から" : timeLabelOf(ev);
     li.innerHTML = "<div class='item-main'><div class='item-title'>" + esc(ev.title) + "</div>" +
       "<div class='item-sub'>" + esc(sub) + "</div></div>";
+    var del = document.createElement("button");
+    del.type = "button";
+    del.className = "btn danger small";
+    del.textContent = "消す";
+    del.addEventListener("click", function () { deleteEvent(ev.id); });
+    li.appendChild(del);
     list.appendChild(li);
   });
   $("calDayEmpty").style.display = dayEvents.length ? "none" : "block";
@@ -2142,9 +2469,11 @@ $("evDate").value = todayKey();
 $("rmDate").value = todayKey();
 renderAll();
 loadPhotoBg();
+if (settings.bgMode === "camera") startCamera();
 initMemo();
 timerSetMinutes(5);
 updateSwDisplay();
+updatePomoDisplay();
 showTab("home");
 notifyStatusText();
 tick();
