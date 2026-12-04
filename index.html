@@ -1162,6 +1162,10 @@
     <div class="card">
       <h2>LINE</h2>
       <p class="note">Androidタブレットが読み取ったLINEの通知が、ここに届きます。受けるだけの機能で、ここから返信はできません（返信はLINEのアプリでしてね）。</p>
+      <div class="btn-row" style="margin-top:12px">
+        <a class="btn" href="line://">LINEアプリを開く</a>
+      </div>
+      <p class="note">返信はLINEアプリでしてね。</p>
       <div id="lineSignedOut">
         <p class="note" style="margin-top:12px">読むには、nicehome+と同じアカウントでログインしてね。</p>
         <div class="btn-row" style="margin-top:12px">
@@ -1194,7 +1198,10 @@
           </div>
         </div>
         <div id="lineMsgs" style="display:none">
-          <p class="note" id="lineCount" style="font-weight:800"></p>
+          <div class="btn-row" style="align-items:center;margin-top:12px">
+            <p class="note" id="lineCount" style="font-weight:800"></p>
+            <button class="btn small sub" type="button" id="lineReadAllBtn" style="display:none">まとめて既読にする</button>
+          </div>
           <p class="empty-note" id="lineEmpty" style="display:none">新しいLINEは来ていません</p>
           <ul class="item-list" id="lineList"></ul>
           <p class="note" id="lineListMsg" style="margin-top:10px"></p>
@@ -1351,7 +1358,7 @@
     </div>
     <div class="card">
       <h2>このアプリについて</h2>
-      <p class="note">バージョン <span id="appVersion">v.1.7.0</span></p>
+      <p class="note">バージョン <span id="appVersion">v.1.7.1</span></p>
       <p class="note" style="margin-top:6px">メニューは、画面のどこでも下から上にスライドすると出ます。</p>
     </div>
     <div class="card">
@@ -1442,7 +1449,7 @@ var WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 
 /* ================= 保存 ================= */
 var LS = { settings: "ed_settings", events: "ed_events", reminders: "ed_reminders", schedule: "ed_schedule_by_date", checklistCustom: "ed_checklist_custom", checklistState: "ed_checklist_state", checklistHidden: "ed_checklist_hidden", memo: "ed_memo", trash: "ed_trash" };
-var APP_VERSION = "v.1.7.0";   /* バージョン（設定タブに表示します） */
+var APP_VERSION = "v.1.7.1";   /* バージョン（設定タブに表示します） */
 var TAB_DEFS = [
   { id: "home", label: "ホーム", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 11l9-8 9 8'/><path d='M5 10v10h14V10'/></svg>" },
   { id: "school", label: "学校", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20V8l8-5 8 5v12'/><path d='M2 20h20'/><path d='M10 20v-5h4v5'/></svg>" },
@@ -4204,7 +4211,7 @@ var FIREBASE_CONFIG = {
   messagingSenderId: "579819210756",
   appId: "1:579819210756:web:7eba19a9d4c2ac7697cd51"
 };
-var lineState = { started: false, loading: false, mod: null, auth: null, db: null, user: null, unsub: null, subscribedCode: null };
+var lineState = { started: false, loading: false, mod: null, auth: null, db: null, user: null, unsub: null, subscribedCode: null, lastDocs: [], deletingAll: false };
 
 function lineSetStatus(msg) { var el = $("lineStatus"); if (el) el.textContent = msg || ""; }
 function lineSetAuthMsg(msg) { var el = $("lineAuthMsg"); if (el) el.textContent = msg || ""; }
@@ -4298,6 +4305,14 @@ function renderLineMsgs(docs, errMsg) {
   $("lineCount").textContent = docs.length ? docs.length + "件" : "";
   $("lineEmpty").style.display = docs.length ? "none" : "";
   $("lineListMsg").textContent = errMsg || "";
+  /* まとめて既読ボタン：表示中のメッセージがあるときだけ出します */
+  lineState.lastDocs = docs;
+  var readAllBtn = $("lineReadAllBtn");
+  if (readAllBtn) {
+    readAllBtn.style.display = docs.length ? "" : "none";
+    readAllBtn.disabled = !!lineState.deletingAll;
+    readAllBtn.textContent = lineState.deletingAll ? "消しています…" : "まとめて既読にする";
+  }
   var code = (settings.lineCode || "").trim();
   docs.forEach(function (doc) {
     var data = doc.data || {};
@@ -4400,6 +4415,41 @@ $("lineLogoutBtn").addEventListener("click", function () {
   lineState.mod.auth.signOut(lineState.auth).catch(function () { /* そのまま */ });
 });
 $("lineGoSettingsBtn").addEventListener("click", function () { showTab("settings"); });
+$("lineReadAllBtn").addEventListener("click", function () {
+  if (!lineState.started || !lineState.db || lineState.deletingAll) return;
+  var docs = lineState.lastDocs || [];
+  if (!docs.length) return;
+  var code = (settings.lineCode || "").trim();
+  if (!code) return;
+  if (!window.confirm(docs.length + "件ぜんぶ既読にして消す？（ボードから消えるだけで、LINEアプリのトークは消えません）")) return;
+  var fs = lineState.mod.fs;
+  var btn = $("lineReadAllBtn");
+  lineState.deletingAll = true;
+  if (btn) { btn.disabled = true; btn.textContent = "消しています…"; }
+  $("lineListMsg").textContent = "";
+  function done() {
+    lineState.deletingAll = false;
+    var b = $("lineReadAllBtn");
+    if (b) { b.disabled = false; b.textContent = "まとめて既読にする"; }
+  }
+  function fail(err) {
+    done();
+    if (err && err.code === "permission-denied") {
+      $("lineListMsg").textContent = "消せませんでした。ログイン中のアカウントが、nicehome+と同じか確認してね";
+    } else {
+      $("lineListMsg").textContent = "消せませんでした。しばらくしてから、もう一度押してね";
+    }
+  }
+  if (typeof fs.writeBatch === "function") {
+    var batch = fs.writeBatch(lineState.db);
+    docs.forEach(function (d) { batch.delete(fs.doc(lineState.db, "lineRelay", code, "msgs", d.id)); });
+    batch.commit().then(done, fail);
+  } else {
+    Promise.all(docs.map(function (d) {
+      return fs.deleteDoc(fs.doc(lineState.db, "lineRelay", code, "msgs", d.id));
+    })).then(done, fail);
+  }
+});
 $("lineCodeForm").addEventListener("submit", function (e) {
   e.preventDefault();
   settings.lineCode = $("lineCodeInput").value.trim();
