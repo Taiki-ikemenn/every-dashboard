@@ -920,6 +920,138 @@
   html.hc-on .sub-pager button { background: #171a21; }
   html.hc-on #page-line .btn.ghost, html.hc-on #page-line .btn.danger { background: #262b36; color: #f6f8fb; }
   html.hc-on #page-line .item-list li.line-group-head { background: #262b36; }
+
+  /* ================= v.1.10.0：写真・防災・レシピ・ラジオ ================= */
+  /* ---------- 写真（スライドショー） ---------- */
+  #page-photo > .card { flex: 1 1 auto; display: flex; flex-direction: column; }
+  .photo-stage {
+    position: relative; flex: 1 1 auto; min-height: 0;
+    background: #101418; border-radius: 16px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .photo-stage img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .photo-empty {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 10px;
+    text-align: center; padding: 20px; color: #e8ecf2;
+  }
+  .photo-empty .photo-empty-title { font-size: 1.35rem; font-weight: 800; }
+  .photo-empty .note { color: rgba(232, 236, 242, .78); max-width: 34em; }
+  .photo-nav {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 56px; height: 56px; border-radius: 50%; border: none; cursor: pointer;
+    background: rgba(0, 0, 0, .45); color: #ffffff;
+    font-size: 1.8rem; font-weight: 800; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .photo-nav.prev { left: 12px; }
+  .photo-nav.next { right: 12px; }
+  .photo-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+  .photo-count { font-weight: 800; font-variant-numeric: tabular-nums; min-width: 64px; }
+  .photo-bar .seg { margin-bottom: 0; }
+
+  /* ---------- 防災 ---------- */
+  #quakeCard { flex: 1 1 auto; }
+  .quake-list { list-style: none; flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; margin-top: 4px; }
+  .quake-list li { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; border-bottom: 1px solid var(--border); padding: 6px 4px; }
+  .quake-list li:last-child { border-bottom: none; }
+  .quake-main { font-weight: 800; line-height: 1.45; overflow-wrap: anywhere; }
+  .quake-scale { display: inline-block; background: var(--accent-soft); color: var(--accent-dark); border-radius: 8px; padding: 1px 8px; margin-right: 6px; }
+  .quake-sub { font-size: .88rem; color: var(--muted); font-weight: 700; margin-top: 2px; }
+  .bosai-memo { font-size: 1.5rem; font-weight: 800; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; padding: 6px 2px; }
+  .bosai-memo.is-empty { color: var(--muted); font-size: 1.05rem; font-weight: 700; }
+  textarea.bosai-memo-input {
+    width: 100%; min-height: 150px; font: inherit; font-size: 1.15rem; font-weight: 700; line-height: 1.6;
+    border: 2px solid var(--border); border-radius: 12px; padding: 10px 12px;
+    background: var(--card); color: var(--text);
+  }
+
+  /* ---------- レシピ ---------- */
+  #page-recipe > .card { flex: 1 1 auto; display: flex; flex-direction: column; }
+  .recipe-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; flex: 1 1 auto; min-height: 0; margin-top: 4px; }
+  .recipe-card {
+    border: 2px solid var(--border); border-radius: 16px; background: var(--card); color: var(--text);
+    font: inherit; cursor: pointer; padding: 16px 14px; text-align: left;
+    display: flex; flex-direction: column; gap: 8px; min-height: 0;
+  }
+  .recipe-card .r-name { font-size: 1.25rem; font-weight: 800; line-height: 1.4; overflow-wrap: anywhere; }
+  .recipe-card .r-meta { font-weight: 800; color: var(--accent-dark); }
+  .recipe-card .r-ing { font-size: .92rem; font-weight: 700; color: var(--muted); line-height: 1.55; overflow-wrap: anywhere; }
+  .recipe-genre { display: inline-block; align-self: flex-start; background: var(--accent-soft); color: var(--accent-dark); border-radius: 999px; padding: 2px 10px; font-size: .82rem; font-weight: 800; }
+  #page-recipe h3 { font-size: 1.05rem; margin-top: 14px; color: var(--accent-dark); }
+  .recipe-ing { line-height: 1.8; font-weight: 700; overflow-wrap: anywhere; }
+  .recipe-steps { margin: 6px 0 0 1.4em; line-height: 1.75; font-weight: 700; }
+  .recipe-steps li { margin-bottom: 4px; overflow-wrap: anywhere; }
+
+  /* ---------- ラジオ ---------- */
+  #page-radio > .card { flex: 1 1 auto; display: flex; flex-direction: column; }
+  .radio-now { font-size: 1.15rem; font-weight: 800; margin-top: 8px; overflow-wrap: anywhere; }
+  .radio-list { list-style: none; margin-top: 10px; display: flex; flex-direction: column; gap: 10px; }
+  .radio-station {
+    width: 100%; border: 2px solid var(--border); border-radius: 16px;
+    background: var(--accent-soft); color: var(--accent-dark);
+    font: inherit; cursor: pointer; padding: 13px 16px; text-align: left;
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .radio-station .rs-name { font-size: 1.12rem; font-weight: 800; }
+  .radio-station .rs-desc { font-size: .9rem; font-weight: 700; opacity: .85; }
+  .radio-station.playing { background: var(--accent); border-color: var(--accent); color: #fff8ee; }
+
+  /* ================= v.1.10.1：iPad A16（1180×820 / 820×1180）での見切れ対策 ================= */
+  /* 原因対策：.tab-page > .card は min-height:0 + overflow:hidden のため、全体が縦に収まらないと
+     flex でカードが縮んで下の行から見切れていた。ホームのカードは縮めないようにし、
+     サイズ側を下のメディアクエリで調整して、必ず1画面に収まるようにする */
+  #page-home > .card { flex: 0 0 auto; }
+
+  /* ゴミ出し「設定」：横幅がある画面ではルールの中身を横並びにして、1ルールの高さを抑える */
+  @media (min-width: 700px) {
+    .trash-rule { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+    .trash-rule-head { margin-bottom: 0; flex: 0 0 7.2em; }
+    .trash-sub { margin-top: 0; flex: 0 0 auto; }
+    .trash-checks { margin: 0; flex: 0 1 auto; }
+    .trash-nth-select { min-height: 38px; padding: 4px 8px; width: auto; }
+    /* 予定・リマインダーの「一覧」：横幅がある画面では2列にして、末尾まで見えるようにする */
+    #page-events .subpage .item-list, #page-reminders .subpage .item-list {
+      display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px;
+    }
+  }
+
+  /* 縦が短い画面（横向き＝高さ820px など）では全体を一段コンパクトにする */
+  @media (max-height: 900px) {
+    .tab-page.active { gap: 10px; }
+    .tab-page .card { padding: 12px 16px; }
+    .tab-page .card h2 { margin-bottom: 10px; }
+    .note { line-height: 1.65; }
+    .sub-pager button { min-height: 40px; }
+    /* ホーム */
+    #page-home { gap: 8px; }
+    #page-home .card { padding: 10px 14px; }
+    .clock-panel { margin-top: 0; padding: 10px 14px 12px; }
+    .clock-panel .flip-clock { margin-top: 6px; }
+    .clock-date { font-size: 1rem; }
+    .clock-card .flip-digit { font-size: clamp(3.6rem, 9.8vmin, 5.6rem); }
+    .clock-card .flip-digit.small { font-size: clamp(1.8rem, 4.9vmin, 2.8rem); }
+    .clock-card .flip-sep { font-size: clamp(2.5rem, 6.7vmin, 3.8rem); }
+    .clock-subrow { margin-top: 8px; gap: 8px 12px; }
+    .clock-subrow .btn { min-height: 40px; padding: 6px 16px; }
+    .clock-subrow .badge { padding: 5px 14px; }
+    .clock-card .departure-line { margin-top: 6px; font-size: .95rem; }
+    .next-title { font-size: 1.45rem; }
+    .next-time { font-size: 1.05rem; }
+    .next-count { font-size: 1.2rem; margin-top: 4px; }
+    .trash-today { font-size: 1.45rem; }
+    .home-line-status { font-size: 1.15rem; margin-top: 4px; }
+    #page-home .card h2 { margin-bottom: 8px; }
+    .weather-cond { font-size: 1.2rem; }
+    .weather-detail { line-height: 1.5; margin-top: 2px; }
+    /* ゴミ出し「設定」：チェックまわりを詰める */
+    .trash-rule { padding: 8px 12px; margin-bottom: 6px; }
+    .trash-checks { gap: 4px 12px; }
+    .trash-checks label { min-height: 30px; }
+    .trash-checks input[type="checkbox"] { width: 24px; height: 24px; }
+    /* 設定「背景」：行間を詰める */
+    .bg-alpha-row { margin-top: 8px; }
+  }
 </style>
 </head>
 <body>
@@ -1147,6 +1279,11 @@
       <div class="btn-row" style="margin-top:12px">
         <a class="btn ghost" href="https://tenki.jp/pollen/3/14/" target="_blank" rel="noopener">花粉情報を詳しく見る</a>
       </div>
+    </div>
+<div class="card">
+      <h2>月と太陽</h2>
+      <div class="env-line" id="moonLine">月の情報を読み込み中…</div>
+      <div class="env-line" id="sunLine"></div>
     </div>
 <div class="card">
       <h2>今日のこれからの天気（1時間ごと）</h2>
@@ -1444,8 +1581,13 @@
     <div class="subpage" data-label="設定">
 <div class="card">
       <h2>収集日の設定</h2>
-      <p class="note" style="margin-bottom:10px">ゴミの種類ごとに、収集の曜日を設定してね。「曜日ごと」は毎週その曜日、「第○曜日」は月の第○○曜日のことです。住んでいる地域で収集日が違うので、当てはまるものだけチェックしてね。</p>
+      <p class="note" style="margin-bottom:10px">ゴミの種類ごとに、収集の曜日を設定してね。「曜日ごと」は毎週その曜日、「第○曜日」は月の第○番目のその曜日のことです。</p>
       <div id="trashRuleList"></div>
+    </div>
+    </div>
+    <div class="subpage" data-label="追加と初期化">
+<div class="card">
+      <h2>種類の追加と初期化</h2>
       <form class="add-form" id="trashAddForm" style="margin-top:14px">
         <div>
           <label class="f-label" for="trashNewType">ゴミの種類を追加</label>
@@ -1494,7 +1636,7 @@
         <p class="note" id="lineAuthMsg" style="margin-top:10px"></p>
       </div>
       <div id="lineSignedIn" style="display:none">
-        <p class="note" style="margin-top:12px">ログイン中：<span id="lineUserEmail" style="font-weight:800"></span></p>
+        <p class="note" style="margin-top:12px">ログイン中：<span id="lineUserEmail" style="font-weight:800"></span><span id="lineCodeInfo"></span></p>
         <div class="btn-row" style="margin-top:10px">
           <button class="btn ghost" type="button" id="lineLogoutBtn">ログアウト</button>
         </div>
@@ -1513,7 +1655,7 @@
             <p class="note" id="lineCount" style="font-weight:800"></p>
             <button class="btn small sub" type="button" id="lineReadAllBtn" style="display:none">まとめて既読にする</button>
           </div>
-          <p class="empty-note" id="lineEmpty" style="display:none">新しいLINEは来ていません</p>
+          <p class="empty-note" id="lineEmpty" style="display:none">新しいLINEは来ていません。届かないときは、nicehome+と同じペアリングコードか設定で確認してね。中継タブレットの電源も確認してね。</p>
           <ul class="item-list" id="lineList"></ul>
           <div class="line-pager" id="linePager" style="display:none">
             <button class="btn ghost small" type="button" id="linePagePrev">‹ 前へ</button>
@@ -1549,6 +1691,119 @@
         <span class="line-page-info" id="newsPageInfo"></span>
         <button class="btn ghost small" type="button" id="newsPageNext">次へ ›</button>
       </div>
+    </div>
+  </section>
+
+  <!-- ============ 写真 ============ -->
+  <section class="tab-page" id="page-photo">
+    <div class="card">
+      <div class="photo-stage" id="photoStage">
+        <img id="photoImg" alt="スライドショーの写真" style="display:none">
+        <div class="photo-empty" id="photoEmpty">
+          <p class="photo-empty-title">まだ写真がありません</p>
+          <p class="note">下の「写真を追加」ボタンから、iPadの中の写真を選んでね。写真はこの端末の中（IndexedDB）にだけ保存されます。</p>
+        </div>
+        <button class="photo-nav prev" type="button" id="photoPrev" style="display:none" aria-label="前の写真">‹</button>
+        <button class="photo-nav next" type="button" id="photoNext" style="display:none" aria-label="次の写真">›</button>
+      </div>
+      <div class="photo-bar">
+        <span class="photo-count" id="photoCount">0 / 0</span>
+        <div class="seg" id="photoSeg" role="group" aria-label="切り替え間隔">
+          <button type="button" data-photo-sec="5">5秒</button>
+          <button type="button" data-photo-sec="10">10秒</button>
+          <button type="button" data-photo-sec="30">30秒</button>
+        </div>
+        <button class="btn sub" type="button" id="photoPlayBtn">一時停止</button>
+      </div>
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn" type="button" id="photoAddBtn">写真を追加</button>
+        <input type="file" id="photoInput" accept="image/*" multiple style="display:none">
+        <button class="btn danger" type="button" id="photoDeleteBtn" disabled>この写真を消す</button>
+      </div>
+      <p class="note" id="photoStatus" style="margin-top:10px"></p>
+    </div>
+  </section>
+
+  <!-- ============ 防災 ============ -->
+  <section class="tab-page" id="page-bosai">
+    <div class="subpage" data-label="地震情報">
+    <div class="card" id="quakeCard">
+      <h2>最近の地震</h2>
+      <div class="btn-row" style="align-items:center;margin-top:12px">
+        <button class="btn small sub" type="button" id="quakeRefreshBtn">更新</button>
+        <p class="note" id="quakeUpdated" style="font-weight:800"></p>
+      </div>
+      <p class="note" id="quakeStatus" style="margin-top:10px">防災タブを開くと読み込みます。</p>
+      <ul class="quake-list" id="quakeList"></ul>
+      <div class="line-pager" id="quakePager" style="display:none">
+        <button class="btn ghost small" type="button" id="quakePagePrev">‹ 前へ</button>
+        <span class="line-page-info" id="quakePageInfo"></span>
+        <button class="btn ghost small" type="button" id="quakePageNext">次へ ›</button>
+      </div>
+      <p class="note" style="margin-top:8px">出典：P2P地震情報（気象庁の発表をもとにした無料の情報サービス）</p>
+    </div>
+    </div>
+    <div class="subpage" data-label="避難メモ">
+    <div class="card">
+      <h2>避難メモ</h2>
+      <div class="bosai-memo" id="bosaiMemoView"></div>
+      <textarea class="bosai-memo-input" id="bosaiMemoInput" style="display:none" maxlength="1000" placeholder="例：避難場所は南越谷小学校。集合場所は家の前の公園。"></textarea>
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn" type="button" id="bosaiMemoEditBtn">編集</button>
+        <button class="btn" type="button" id="bosaiMemoSaveBtn" style="display:none">保存</button>
+      </div>
+      <p class="note" style="margin-top:8px">避難場所や集合場所、家族の連絡方法などを書いておけます。この端末の中にだけ保存されます。</p>
+    </div>
+    <div class="card">
+      <h2>防災情報へのリンク</h2>
+      <div class="btn-row" style="margin-top:4px">
+        <a class="btn ghost" href="https://www.jma.go.jp/bosai/" target="_blank" rel="noopener">気象庁の防災情報</a>
+        <a class="btn ghost" href="https://www.city.koshigaya.saitama.jp/" target="_blank" rel="noopener">越谷市ホームページ</a>
+      </div>
+      <p class="note" style="margin-top:8px">越谷市のハザードマップは、越谷市ホームページから探せます。</p>
+    </div>
+    </div>
+  </section>
+
+  <!-- ============ レシピ ============ -->
+  <section class="tab-page" id="page-recipe">
+    <div class="card" id="recipeMainCard">
+      <h2>今日の候補</h2>
+      <div class="recipe-grid" id="recipeGrid"></div>
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn" type="button" id="recipeRerollBtn">別の候補にする</button>
+      </div>
+      <p class="note" style="margin-top:8px">候補は日付で決まるので、毎日同じ3つが出ます。カードをタップすると、材料と作り方が見られます。</p>
+    </div>
+    <div class="card" id="recipeDetailCard" style="display:none">
+      <div class="btn-row">
+        <button class="btn ghost small" type="button" id="recipeBackBtn">‹ 候補にもどる</button>
+      </div>
+      <h2 id="recipeDetailName" style="margin-top:10px"></h2>
+      <p class="note" id="recipeDetailMeta" style="font-weight:800"></p>
+      <h3>主な材料</h3>
+      <p class="recipe-ing" id="recipeDetailIng"></p>
+      <h3>作り方</h3>
+      <ol class="recipe-steps" id="recipeDetailSteps"></ol>
+    </div>
+  </section>
+
+  <!-- ============ ラジオ ============ -->
+  <section class="tab-page" id="page-radio">
+    <div class="card">
+      <h2>ラジオ</h2>
+      <p class="note">インターネットラジオです。聞きたい局をタップすると音が出ます。</p>
+      <div class="radio-now" id="radioNow">止まっています</div>
+      <ul class="radio-list" id="radioList"></ul>
+      <div class="asmr-vol-row">
+        <span style="font-weight:800">音量</span>
+        <input type="range" id="radioVol" min="0" max="100" step="1" value="80" aria-label="ラジオの音量">
+        <span class="bg-alpha-val" id="radioVolVal">80%</span>
+      </div>
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn danger" type="button" id="radioStopBtn">停止</button>
+      </div>
+      <audio id="radioAudio" preload="none"></audio>
     </div>
   </section>
 
@@ -1609,6 +1864,10 @@
         <li><label><input type="checkbox" id="tabvis-trash"> ゴミ出し</label></li>
         <li><label><input type="checkbox" id="tabvis-line"> LINE <span class="tabvis-line-badge" id="tabvisLineBadge" style="display:none" aria-label="LINEの新着件数"></span></label></li>
         <li><label><input type="checkbox" id="tabvis-news"> ニュース</label></li>
+        <li><label><input type="checkbox" id="tabvis-photo"> 写真</label></li>
+        <li><label><input type="checkbox" id="tabvis-bosai"> 防災</label></li>
+        <li><label><input type="checkbox" id="tabvis-recipe"> レシピ</label></li>
+        <li><label><input type="checkbox" id="tabvis-radio"> ラジオ</label></li>
         <li class="fixed"><label><input type="checkbox" id="tabvis-settings" checked disabled> 設定 <span class="fixed-note">（常時表示）</span></label></li>
       </ul>
     </div>
@@ -1718,7 +1977,7 @@
 <div class="card">
       <h2>このアプリについて</h2>
       <p class="note">アプリ名：毎日ダッシュボード</p>
-      <p class="note" style="margin-top:6px">バージョン <span id="appVersion">v.1.9.2</span></p>
+      <p class="note" style="margin-top:6px">バージョン <span id="appVersion">v.1.10.1</span></p>
       <p class="note" style="margin-top:6px">メニューは、画面のどこでも下から上にスライドすると出ます。</p>
     </div>
 <div class="card">
@@ -1811,8 +2070,8 @@ var TYPE_LABEL = { normal: "通常日課", a: "A日課", off: "お休み" };
 var WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 
 /* ================= 保存 ================= */
-var LS = { settings: "ed_settings", events: "ed_events", reminders: "ed_reminders", schedule: "ed_schedule_by_date", checklistCustom: "ed_checklist_custom", checklistState: "ed_checklist_state", checklistHidden: "ed_checklist_hidden", memo: "ed_memo", trash: "ed_trash" };
-var APP_VERSION = "v.1.9.2";   /* バージョン（設定タブに表示します） */
+var LS = { settings: "ed_settings", events: "ed_events", reminders: "ed_reminders", schedule: "ed_schedule_by_date", checklistCustom: "ed_checklist_custom", checklistState: "ed_checklist_state", checklistHidden: "ed_checklist_hidden", memo: "ed_memo", trash: "ed_trash", bosaiMemo: "ed_bosai_memo", recipePick: "ed_recipe_pick" };
+var APP_VERSION = "v.1.10.1";   /* バージョン（設定タブに表示します） */
 var TAB_DEFS = [
   { id: "home", label: "ホーム", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 11l9-8 9 8'/><path d='M5 10v10h14V10'/></svg>" },
   { id: "school", label: "学校", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20V8l8-5 8 5v12'/><path d='M2 20h20'/><path d='M10 20v-5h4v5'/></svg>" },
@@ -1829,9 +2088,13 @@ var TAB_DEFS = [
   { id: "trash", label: "ゴミ出し", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 7h16'/><path d='M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2'/><path d='M6.5 7l1 12a2 2 0 0 0 2 1.8h5a2 2 0 0 0 2-1.8l1-12'/><path d='M10.2 11v5.5M13.8 11v5.5'/></svg>" },
   { id: "line", label: "LINE", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='4.5' width='18' height='12.5' rx='5'/><path d='M8.5 16.8L7 20.5l4.2-3.4'/><circle cx='8' cy='10.8' r='1.1' fill='currentColor' stroke='none'/><circle cx='12' cy='10.8' r='1.1' fill='currentColor' stroke='none'/><circle cx='16' cy='10.8' r='1.1' fill='currentColor' stroke='none'/></svg>" },
   { id: "news", label: "ニュース", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 5h13v13.5A1.5 1.5 0 0 1 15.5 20H6a2 2 0 0 1-2-2z'/><path d='M17 9h2.2A1.8 1.8 0 0 1 21 10.8V17a3 3 0 0 1-3 3'/><path d='M7.5 9h6M7.5 12.5h6M7.5 16h4'/></svg>" },
+  { id: "photo", label: "写真", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='5' width='18' height='14' rx='2'/><circle cx='9' cy='10' r='1.6'/><path d='M3.5 17.5l5-4.5 3.5 3 3-2.5 5.5 4.5'/></svg>" },
+  { id: "bosai", label: "防災", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3l7 2.5v5.2c0 4.6-3 7.7-7 9.3-4-1.6-7-4.7-7-9.3V5.5z'/><path d='M12 8v4.2'/><circle cx='12' cy='15.6' r='.5' fill='currentColor' stroke='none'/></svg>" },
+  { id: "recipe", label: "レシピ", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M9 6.5c0-1.2 1-1.3 1-2.5M14 6.5c0-1.2 1-1.3 1-2.5'/><path d='M3.5 10h17'/><path d='M5 10v3.5A6.5 6.5 0 0 0 11.5 20h1A6.5 6.5 0 0 0 19 13.5V10'/></svg>" },
+  { id: "radio", label: "ラジオ", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='8' width='18' height='11' rx='2.5'/><circle cx='8' cy='13.5' r='2.2'/><path d='M13.5 11.5h4.5M13.5 15.5h4.5'/><path d='M7 8l9.5-4.5'/></svg>" },
   { id: "settings", label: "設定", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='3.2'/><path d='M19 12a7 7 0 0 0-.14-1.4l2.1-1.63-2-3.46-2.49 1a7 7 0 0 0-2.42-1.4L13.66 2.6h-3.32l-.39 2.51a7 7 0 0 0-2.42 1.4l-2.49-1-2 3.46 2.1 1.63A7 7 0 0 0 5 12c0 .48.05.94.14 1.4l-2.1 1.63 2 3.46 2.49-1a7 7 0 0 0 2.42 1.4l.39 2.51h3.32l.39-2.51a7 7 0 0 0 2.42-1.4l2.49 1 2-3.46-2.1-1.63c.09-.46.14-.92.14-1.4z'/></svg>" }
 ];
-var DEFAULT_TABS = { home: true, school: true, events: true, reminders: true, weather: true, checklist: true, timer: false, memo: false, calendar: false, mirror: true, asmr: true, game: true, trash: true, line: true, news: true, settings: true };
+var DEFAULT_TABS = { home: true, school: true, events: true, reminders: true, weather: true, checklist: true, timer: false, memo: false, calendar: false, mirror: true, asmr: true, game: true, trash: true, line: true, news: true, photo: true, bosai: true, recipe: true, radio: true, settings: true };
 function loadJSON(key, fallback) {
   try {
     var raw = localStorage.getItem(key);
@@ -1864,8 +2127,11 @@ if (!/^\d{2}:\d{2}$/.test(settings.nightStart || "")) settings.nightStart = "21:
 if (!/^\d{2}:\d{2}$/.test(settings.nightEnd || "")) settings.nightEnd = "06:00";
 if (typeof settings.nightBrightness !== "number" || settings.nightBrightness < 20 || settings.nightBrightness > 100) settings.nightBrightness = 60;
 if (typeof settings.lineCode !== "string") settings.lineCode = "";   /* LINEのペアリングコード（この端末の中だけに保存） */
+settings.lineCode = settings.lineCode.trim();   /* 前後の空白は取り除く（コピー時の空白で別コードにならないように） */
 if (typeof settings.lineGroupByChat !== "boolean") settings.lineGroupByChat = true;   /* LINEをトークごとにまとめて表示するか */
 if (typeof settings.highContrast !== "boolean") settings.highContrast = false;   /* 高コントラスト表示（反射対策：全カードを濃色＋白文字にする） */
+if ([5, 10, 30].indexOf(settings.photoSec) === -1) settings.photoSec = 10;   /* 写真スライドショーの切り替え間隔（秒） */
+if (typeof settings.radioVol !== "number" || settings.radioVol < 0 || settings.radioVol > 100) settings.radioVol = 80;   /* ラジオの音量（0〜100） */
 
 var checklistCustom = loadJSON(LS.checklistCustom, []);
 if (!Array.isArray(checklistCustom)) checklistCustom = [];
@@ -2041,6 +2307,9 @@ function showTab(id) {
   if (id !== "mirror") stopMirror();
   if (id === "line") initLine();
   if (id === "news") initNews();
+  if (id === "photo") initPhoto();
+  if (id !== "photo") stopPhotoTimer();
+  if (id === "bosai") initBosai();
   window.scrollTo(0, 0);
   scheduleAdapt();
 }
@@ -3229,7 +3498,7 @@ function loadWeather() {
   var url = "https://api.open-meteo.com/v1/forecast?latitude=35.8915&longitude=139.7908" +
     "&current=temperature_2m,weather_code,uv_index" +
     "&hourly=temperature_2m,weather_code,precipitation_probability" +
-    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max" +
+    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,sunrise,sunset" +
     "&timezone=Asia%2FTokyo&forecast_days=7";
   fetch(url).then(function (res) {
     if (!res.ok) throw new Error("bad response");
@@ -3251,7 +3520,33 @@ function loadWeather() {
     $("dailyEmpty").style.display = "block";
     $("weatherUv").textContent = "";
     $("uvLine").textContent = "紫外線の情報は取得できませんでした";
+    renderMoonSun(null);
   });
+}
+/* 月齢と月の形（日付から近似計算するので、インターネットなしでも出ます） */
+var MOON_SYNODIC = 29.530588853;   /* 朔望月（日） */
+var MOON_PHASES = [
+  { e: "🌑", n: "新月" }, { e: "🌒", n: "三日月" }, { e: "🌓", n: "上弦の月" }, { e: "🌔", n: "満ちていく月" },
+  { e: "🌕", n: "満月" }, { e: "🌖", n: "欠けていく月" }, { e: "🌗", n: "下弦の月" }, { e: "🌘", n: "有明の月" }
+];
+function moonAge(date) {
+  /* 基準の新月：2000年1月6日 18:14 UTC */
+  var known = Date.UTC(2000, 0, 6, 18, 14) / 86400000;
+  var age = (date.getTime() / 86400000 - known) % MOON_SYNODIC;
+  if (age < 0) age += MOON_SYNODIC;
+  return age;
+}
+function renderMoonSun(data) {
+  var moonEl = $("moonLine"), sunEl = $("sunLine");
+  if (!moonEl || !sunEl) return;
+  var age = moonAge(new Date());
+  var phase = MOON_PHASES[Math.floor((age / MOON_SYNODIC) * 8 + 0.5) % 8];
+  moonEl.innerHTML = "月：" + phase.e + " " + esc(phase.n) + "（月齢 " + age.toFixed(1) + "）";
+  if (data && data.daily && data.daily.sunrise && data.daily.sunset && data.daily.sunrise[0] && data.daily.sunset[0]) {
+    sunEl.textContent = "日の出 " + String(data.daily.sunrise[0]).slice(11, 16) + " ／ 日の入り " + String(data.daily.sunset[0]).slice(11, 16);
+  } else {
+    sunEl.textContent = "日の出・日の入りの情報は取得できませんでした";
+  }
 }
 /* 花粉（Open-Meteo Air Quality API）：スギ花粉は含まれないため、その旨を画面にも注記する */
 function pollenLevel(total) {
@@ -3399,6 +3694,9 @@ function renderWeatherTab(data) {
     }
   }
   $("dailyEmpty").style.display = dCount ? "none" : "block";
+
+  /* 月齢・月の形と、日の出・日の入り */
+  renderMoonSun(data);
 }
 
 /* ================= 持ち物チェック ================= */
@@ -4921,7 +5219,14 @@ function renderLineAuth() {
     out.style.display = "none";
     inn.style.display = "";
     $("lineUserEmail").textContent = lineState.user.email || "（メールアドレスなし）";
-    var hasCode = !!((settings.lineCode || "").trim());
+    var codeTrim = (settings.lineCode || "").trim();
+    var codeInfo = $("lineCodeInfo");
+    if (codeInfo) {
+      if (codeTrim.length >= 5) codeInfo.textContent = " ／ コード：" + codeTrim.slice(0, 2) + "…" + codeTrim.slice(-2);
+      else if (codeTrim) codeInfo.textContent = " ／ コード：設定済み";
+      else codeInfo.textContent = "";
+    }
+    var hasCode = !!(codeTrim);
     $("lineNoCode").style.display = hasCode ? "none" : "";
     $("lineMsgs").style.display = hasCode ? "" : "none";
   } else {
@@ -5200,6 +5505,7 @@ $("lineReadAllBtn").addEventListener("click", function () {
 $("lineCodeForm").addEventListener("submit", function (e) {
   e.preventDefault();
   settings.lineCode = $("lineCodeInput").value.trim();
+  $("lineCodeInput").value = settings.lineCode;   /* 空白を取り除いた形で表示もそろえる */
   saveJSON(LS.settings, settings);
   $("lineCodeStatus").textContent = settings.lineCode ? "保存しました" : "コードを消しました";
   renderLineAuth();
@@ -5384,6 +5690,445 @@ $("newsPagePrev").addEventListener("click", function () {
 $("newsPageNext").addEventListener("click", function () {
   newsState.page++; renderNews();
 });
+
+/* ================= 写真（スライドショー） =================
+   写真は背景写真と同じ IndexedDB（ed_bgdb の kv ストア）に保存します。
+   一覧は "slideList"（IDの配列）、写真本体は "slide:<ID>" のキーで JPEG Blob を保存します。 */
+var photoState = { ids: [], urls: {}, index: 0, timer: null, playing: true, loaded: false, loading: false };
+function photoSaveManifest() { return idbSet("slideList", photoState.ids.slice()); }
+function photoUrlFor(id) {
+  if (photoState.urls[id]) return Promise.resolve(photoState.urls[id]);
+  return idbGet("slide:" + id).then(function (blob) {
+    if (!blob) return "";
+    var u = URL.createObjectURL(blob);
+    photoState.urls[id] = u;
+    return u;
+  }).catch(function () { return ""; });
+}
+function stopPhotoTimer() {
+  if (photoState.timer) { clearInterval(photoState.timer); photoState.timer = null; }
+}
+function restartPhotoTimer() {
+  stopPhotoTimer();
+  if (!photoState.playing || photoState.ids.length < 2 || currentTab !== "photo") return;
+  photoState.timer = setInterval(function () { photoGo(1); }, (settings.photoSec || 10) * 1000);
+}
+function photoGo(d) {
+  var n = photoState.ids.length;
+  if (!n) return;
+  photoState.index = (((photoState.index + d) % n) + n) % n;
+  renderPhoto();
+}
+function renderPhoto() {
+  var n = photoState.ids.length;
+  var img = $("photoImg"), empty = $("photoEmpty");
+  if (photoState.index >= n) photoState.index = Math.max(0, n - 1);
+  $("photoCount").textContent = n ? (photoState.index + 1) + " / " + n : "0 / 0";
+  $("photoDeleteBtn").disabled = !n;
+  $("photoPrev").style.display = n > 1 ? "" : "none";
+  $("photoNext").style.display = n > 1 ? "" : "none";
+  $("photoPlayBtn").textContent = photoState.playing ? "一時停止" : "再生";
+  if (!n) {
+    img.style.display = "none";
+    img.removeAttribute("src");
+    empty.style.display = "flex";
+    stopPhotoTimer();
+    return;
+  }
+  empty.style.display = "none";
+  img.style.display = "block";
+  var id = photoState.ids[photoState.index];
+  photoUrlFor(id).then(function (u) {
+    if (photoState.ids[photoState.index] !== id) return;   /* その間に切り替わっていたら何もしない */
+    if (u) img.src = u;
+  });
+  restartPhotoTimer();
+}
+function syncPhotoSeg() {
+  var seg = $("photoSeg");
+  if (!seg) return;
+  seg.querySelectorAll("button").forEach(function (b) {
+    b.classList.toggle("active", parseInt(b.getAttribute("data-photo-sec"), 10) === settings.photoSec);
+  });
+}
+function initPhoto() {
+  syncPhotoSeg();
+  if (photoState.loaded) { renderPhoto(); return; }
+  if (photoState.loading) return;
+  photoState.loading = true;
+  idbGet("slideList").then(function (list) {
+    photoState.ids = Array.isArray(list) ? list.filter(function (x) { return typeof x === "string"; }) : [];
+    photoState.loaded = true;
+    photoState.loading = false;
+    photoState.index = 0;
+    renderPhoto();
+  }).catch(function () {
+    photoState.loaded = true;
+    photoState.loading = false;
+    $("photoStatus").textContent = "写真を読み込めませんでした（この端末では保存機能が使えないようです）。";
+    renderPhoto();
+  });
+}
+function photoStoreFile(file) {
+  return new Promise(function (resolve) {
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      var maxDim = 1920;
+      var scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+      var canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      canvas.toBlob(function (blob) {
+        if (!blob) { resolve(false); return; }
+        var id = uid();
+        idbSet("slide:" + id, blob).then(function () {
+          photoState.ids.push(id);
+          resolve(true);
+        }).catch(function () { resolve(false); });
+      }, "image/jpeg", 0.85);
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); resolve(false); };
+    img.src = url;
+  });
+}
+bindSeg($("photoSeg"), function (btn) {
+  var sec = parseInt(btn.getAttribute("data-photo-sec"), 10);
+  if ([5, 10, 30].indexOf(sec) === -1) return;
+  settings.photoSec = sec;
+  saveJSON(LS.settings, settings);
+  syncPhotoSeg();
+  restartPhotoTimer();
+});
+$("photoPlayBtn").addEventListener("click", function () {
+  photoState.playing = !photoState.playing;
+  renderPhoto();
+});
+$("photoPrev").addEventListener("click", function () { photoGo(-1); });
+$("photoNext").addEventListener("click", function () { photoGo(1); });
+$("photoStage").addEventListener("click", function (e) {
+  if (e.target.closest("button")) return;
+  if (photoState.ids.length < 2) return;
+  var r = $("photoStage").getBoundingClientRect();
+  if (!r.width) return;
+  var x = (e.clientX - r.left) / r.width;
+  if (x < 0.4) photoGo(-1);
+  else if (x > 0.6) photoGo(1);
+});
+$("photoAddBtn").addEventListener("click", function () { $("photoInput").click(); });
+$("photoInput").addEventListener("change", function () {
+  var files = Array.prototype.slice.call($("photoInput").files || []);
+  $("photoInput").value = "";
+  if (!files.length) return;
+  $("photoStatus").textContent = "写真を追加しています…";
+  var chain = Promise.resolve();
+  var added = 0;
+  files.forEach(function (file) {
+    chain = chain.then(function () { return photoStoreFile(file); }).then(function (ok) { if (ok) added++; });
+  });
+  chain.then(function () { return photoSaveManifest(); }).then(function () {
+    photoState.loaded = true;
+    $("photoStatus").textContent = added ? added + "枚の写真を追加しました。" : "写真を追加できませんでした。";
+    renderPhoto();
+  }).catch(function () {
+    $("photoStatus").textContent = "写真の保存に失敗しました。";
+    renderPhoto();
+  });
+});
+$("photoDeleteBtn").addEventListener("click", function () {
+  if (!photoState.ids.length) return;
+  if (!window.confirm("この写真を消しますか？")) return;
+  var id = photoState.ids[photoState.index];
+  photoState.ids.splice(photoState.index, 1);
+  if (photoState.urls[id]) { URL.revokeObjectURL(photoState.urls[id]); delete photoState.urls[id]; }
+  idbDel("slide:" + id).catch(function () { /* 消えなくても一覧からは外す */ });
+  photoSaveManifest().catch(function () { /* 保存できなくても表示は続ける */ });
+  $("photoStatus").textContent = "写真を消しました。";
+  renderPhoto();
+});
+
+/* ================= 防災（P2P地震情報＋避難メモ） ================= */
+var QUAKE_PAGE_SIZE = 5;
+var QUAKE_STALE_MS = 30 * 60 * 1000;
+var quakeState = { items: [], fetchedAt: 0, loading: false, page: 0 };
+var QUAKE_SCALE_TEXT = { "-1": "不明", "10": "1", "20": "2", "30": "3", "40": "4", "45": "5弱", "50": "5強", "55": "6弱", "60": "6強", "70": "7" };
+function quakeTimeText(t) {
+  var m = /^(\d{4})\/(\d{2})\/(\d{2}) (\d{2}):(\d{2})/.exec(String(t || ""));
+  if (!m) return String(t || "");
+  return parseInt(m[2], 10) + "月" + parseInt(m[3], 10) + "日 " + m[4] + ":" + m[5];
+}
+function renderQuakes() {
+  var list = $("quakeList");
+  list.innerHTML = "";
+  var totalPages = Math.max(1, Math.ceil(quakeState.items.length / QUAKE_PAGE_SIZE));
+  if (quakeState.page >= totalPages) quakeState.page = totalPages - 1;
+  if (quakeState.page < 0) quakeState.page = 0;
+  var pageItems = quakeState.items.slice(quakeState.page * QUAKE_PAGE_SIZE, quakeState.page * QUAKE_PAGE_SIZE + QUAKE_PAGE_SIZE);
+  pageItems.forEach(function (q) {
+    var li = document.createElement("li");
+    var scaleText = QUAKE_SCALE_TEXT[String(q.scale)] || "不明";
+    var magText = (typeof q.mag === "number" && q.mag >= 0) ? "マグニチュード " + q.mag.toFixed(1) : "マグニチュード不明";
+    var depthText = (typeof q.depth === "number" && q.depth > 0) ? "深さ 約" + q.depth + "km" : "深さ ごく浅い";
+    li.innerHTML = "<div class='quake-main'><span class='quake-scale'>最大震度 " + esc(scaleText) + "</span>" + esc(q.name) + "</div>" +
+      "<div class='quake-sub'>" + esc(quakeTimeText(q.time)) + "　" + esc(magText) + "　" + esc(depthText) + "</div>";
+    list.appendChild(li);
+  });
+  var pager = $("quakePager");
+  pager.style.display = quakeState.items.length > QUAKE_PAGE_SIZE ? "flex" : "none";
+  $("quakePageInfo").textContent = (quakeState.page + 1) + " / " + totalPages + " ページ";
+  $("quakePagePrev").disabled = quakeState.page <= 0;
+  $("quakePageNext").disabled = quakeState.page >= totalPages - 1;
+  if (quakeState.fetchedAt) {
+    var f = new Date(quakeState.fetchedAt);
+    $("quakeUpdated").textContent = pad(f.getHours()) + "時" + pad(f.getMinutes()) + "分更新";
+  }
+}
+function loadQuakes() {
+  if (quakeState.loading) return;
+  quakeState.loading = true;
+  var btn = $("quakeRefreshBtn");
+  btn.disabled = true;
+  $("quakeStatus").textContent = quakeState.items.length ? "新しい地震情報を読み込んでいます…" : "地震情報を読み込んでいます…";
+  fetch("https://api.p2pquake.net/v2/history?codes=551&limit=20").then(function (res) {
+    if (!res.ok) throw new Error("http " + res.status);
+    return res.json();
+  }).then(function (json) {
+    if (!Array.isArray(json)) throw new Error("bad data");
+    var items = [];
+    json.forEach(function (it) {
+      if (!it || !it.earthquake || !it.earthquake.hypocenter || !it.earthquake.hypocenter.name) return;
+      var eq = it.earthquake, hypo = eq.hypocenter;
+      items.push({
+        time: eq.time || it.time || "",
+        name: hypo.name,
+        scale: (typeof eq.maxScale === "number") ? eq.maxScale : -1,
+        mag: (typeof hypo.magnitude === "number") ? hypo.magnitude : -1,
+        depth: (typeof hypo.depth === "number") ? hypo.depth : -1
+      });
+    });
+    quakeState.items = items.slice(0, 10);
+    quakeState.fetchedAt = Date.now();
+    quakeState.page = 0;
+    quakeState.loading = false;
+    btn.disabled = false;
+    $("quakeStatus").textContent = quakeState.items.length ? "" : "最近の地震情報はありませんでした。";
+    renderQuakes();
+  }).catch(function () {
+    quakeState.loading = false;
+    btn.disabled = false;
+    if (quakeState.items.length) {
+      $("quakeStatus").textContent = "新しい地震情報を読み込めませんでした。前の情報を表示しています。";
+      renderQuakes();
+    } else {
+      $("quakeStatus").textContent = "地震情報を読み込めませんでした。インターネットに接続しているか確かめて、「更新」を押してもう一度試してね。";
+    }
+  });
+}
+function renderBosaiMemo() {
+  var memo = loadJSON(LS.bosaiMemo, "");
+  if (typeof memo !== "string") memo = "";
+  var view = $("bosaiMemoView");
+  view.textContent = memo || "まだ書かれていません。「編集」ボタンで、避難場所や集合場所を書いておこう。";
+  view.classList.toggle("is-empty", !memo);
+}
+function initBosai() {
+  renderBosaiMemo();
+  if (!quakeState.fetchedAt) { loadQuakes(); return; }
+  renderQuakes();
+  if (Date.now() - quakeState.fetchedAt > QUAKE_STALE_MS) loadQuakes();
+}
+$("quakeRefreshBtn").addEventListener("click", function () { loadQuakes(); });
+$("quakePagePrev").addEventListener("click", function () {
+  if (quakeState.page > 0) { quakeState.page--; renderQuakes(); }
+});
+$("quakePageNext").addEventListener("click", function () { quakeState.page++; renderQuakes(); });
+$("bosaiMemoEditBtn").addEventListener("click", function () {
+  var memo = loadJSON(LS.bosaiMemo, "");
+  $("bosaiMemoInput").value = (typeof memo === "string") ? memo : "";
+  $("bosaiMemoView").style.display = "none";
+  $("bosaiMemoInput").style.display = "block";
+  $("bosaiMemoEditBtn").style.display = "none";
+  $("bosaiMemoSaveBtn").style.display = "";
+});
+$("bosaiMemoSaveBtn").addEventListener("click", function () {
+  saveJSON(LS.bosaiMemo, $("bosaiMemoInput").value);
+  $("bosaiMemoView").style.display = "";
+  $("bosaiMemoInput").style.display = "none";
+  $("bosaiMemoEditBtn").style.display = "";
+  $("bosaiMemoSaveBtn").style.display = "none";
+  renderBosaiMemo();
+});
+
+/* ================= レシピ（内蔵データ・オフライン） ================= */
+var RECIPES = [
+  { name: "肉じゃが", genre: "和食", time: "約35分", ing: "じゃがいも、にんじん、玉ねぎ、牛肉（薄切り）、しらたき", steps: ["野菜は一口大、牛肉は食べやすく切る", "鍋で牛肉と玉ねぎを炒める", "野菜としらたき、水と調味料（しょうゆ・砂糖・みりん）を入れて煮る", "落としぶたをして15分ほど煮る", "火を止めて少し置くと味がなじむ"] },
+  { name: "鮭の塩焼き", genre: "和食", time: "約15分", ing: "鮭の切り身、塩、大根（おろし用）", steps: ["鮭に塩をふって10分置く", "出てきた水分をふき取る", "グリルで両面をこんがり焼く", "大根おろしを添える"] },
+  { name: "豚汁", genre: "和食", time: "約30分", ing: "豚バラ肉、大根、にんじん、ごぼう、こんにゃく、味噌", steps: ["野菜は一口大、豚肉は食べやすく切る", "鍋で豚肉と野菜を炒める", "水を入れて柔らかくなるまで煮る", "味噌を溶き入れて、煮立たせない"] },
+  { name: "親子丼", genre: "和食", time: "約20分", ing: "鶏もも肉、玉ねぎ、卵、ごはん", steps: ["鶏肉は一口大、玉ねぎは薄切りにする", "だしと調味料で鶏肉と玉ねぎを煮る", "溶き卵を回し入れて半熟で火を止める", "ごはんにのせる"] },
+  { name: "さばの味噌煮", genre: "和食", time: "約25分", ing: "さばの切り身、味噌、しょうが", steps: ["さばに熱湯をかけて臭みを取る", "水・味噌・砂糖・酒としょうがで煮る", "落としぶたをして15分ほど煮る", "煮汁を少し煮詰めてかける"] },
+  { name: "だし巻き卵", genre: "和食", time: "約15分", ing: "卵、だし汁、しょうゆ、砂糖", steps: ["卵にだし汁と調味料を混ぜる", "卵焼き器を熱して油を薄く引く", "卵液を少しずつ流して巻いていく", "形を整えて切り分ける"] },
+  { name: "筑前煮", genre: "和食", time: "約40分", ing: "鶏もも肉、れんこん、にんじん、ごぼう、こんにゃく、干ししいたけ", steps: ["材料は一口大に切る（野菜は乱切り）", "鍋で鶏肉と野菜を炒める", "だしと調味料を入れて煮る", "落としぶたをして柔らかくなるまで煮る"] },
+  { name: "ぶりの照り焼き", genre: "和食", time: "約20分", ing: "ぶりの切り身、しょうゆ、みりん、砂糖", steps: ["ぶりに塩をふって少し置き、水分をふく", "フライパンで両面を焼く", "調味料を入れて煮詰めながらからめる", "照りが出たら火を止める"] },
+  { name: "ハンバーグ", genre: "洋食", time: "約35分", ing: "合いびき肉、玉ねぎ、パン粉、卵、牛乳", steps: ["玉ねぎはみじん切りにして炒め、冷ます", "肉と材料をよく混ぜて形を作る", "フライパンで両面を焼き、ふたをして中まで火を通す", "肉汁にケチャップとソースを混ぜてソースを作る"] },
+  { name: "オムライス", genre: "洋食", time: "約25分", ing: "ごはん、鶏肉、玉ねぎ、卵、ケチャップ", steps: ["鶏肉と玉ねぎを炒め、ごはんとケチャップで味付けする", "卵を半熟に焼く", "チキンライスを卵で包む", "ケチャップをかける"] },
+  { name: "ナポリタン", genre: "洋食", time: "約20分", ing: "スパゲッティ、ウインナー、玉ねぎ、ピーマン、ケチャップ", steps: ["スパゲッティをゆでる", "ウインナーと野菜を炒める", "麺とケチャップを入れて炒め合わせる", "塩こしょうで味を整える"] },
+  { name: "カレーライス", genre: "洋食", time: "約45分", ing: "牛肉（または豚肉）、じゃがいも、にんじん、玉ねぎ、カレールウ", steps: ["肉と野菜を一口大に切って炒める", "水を入れて柔らかくなるまで煮る", "いったん火を止めてルウを溶かす", "とろみがつくまで弱火で煮る"] },
+  { name: "マカロニグラタン", genre: "洋食", time: "約40分", ing: "マカロニ、鶏肉、玉ねぎ、牛乳、小麦粉、チーズ", steps: ["マカロニをゆでる", "鶏肉と玉ねぎを炒め、小麦粉をふる", "牛乳を少しずつ入れてホワイトソースを作る", "マカロニを混ぜてチーズをのせ、オーブンで焼く"] },
+  { name: "ポトフ", genre: "洋食", time: "約40分", ing: "ウインナー、じゃがいも、にんじん、玉ねぎ、キャベツ", steps: ["野菜は大きめに切る", "鍋に水と野菜を入れて煮る", "ウインナーとコンソメを入れる", "柔らかくなるまで煮て、塩こしょうで整える"] },
+  { name: "チキンソテー", genre: "洋食", time: "約25分", ing: "鶏もも肉、塩こしょう、にんにく", steps: ["鶏肉に塩こしょうをする", "皮の面から弱めの中火でじっくり焼く", "裏返して中まで火を通す", "少し休ませてから切る"] },
+  { name: "コロッケ", genre: "洋食", time: "約45分", ing: "じゃがいも、合いびき肉、玉ねぎ、小麦粉、卵、パン粉", steps: ["じゃがいもをゆでてつぶす", "炒めた肉と玉ねぎを混ぜて形を作る", "小麦粉・卵・パン粉の順に衣をつける", "油でこんがり揚げる"] },
+  { name: "麻婆豆腐", genre: "中華", time: "約20分", ing: "豆腐、豚ひき肉、長ねぎ、豆板醤、片栗粉", steps: ["豆腐は角切り、ねぎはみじん切りにする", "ひき肉を炒めて豆板醤で味付けする", "水と豆腐を入れて少し煮る", "水溶き片栗粉でとろみをつける"] },
+  { name: "チャーハン", genre: "中華", time: "約15分", ing: "ごはん、卵、ハム、長ねぎ", steps: ["材料は細かく切る", "卵を炒めて一度取り出す", "ごはんをパラパラに炒める", "材料を戻して、しょうゆと塩で味付けする"] },
+  { name: "餃子", genre: "中華", time: "約45分", ing: "餃子の皮、豚ひき肉、キャベツ、ニラ、しょうが", steps: ["野菜はみじん切りにして塩もみし、水気を絞る", "肉と野菜を混ぜて皮で包む", "フライパンに並べて焼き目をつける", "水を入れてふたをし、蒸し焼きにする"] },
+  { name: "チンジャオロース", genre: "中華", time: "約20分", ing: "牛肉（または豚肉）、ピーマン、たけのこ、オイスターソース", steps: ["肉と野菜を細切りにする", "肉に下味をつけて炒め、一度取り出す", "野菜を炒めて肉を戻す", "オイスターソースなどで味付けする"] },
+  { name: "回鍋肉（ホイコーロー）", genre: "中華", time: "約20分", ing: "豚バラ肉、キャベツ、ピーマン、甜麺醤（または味噌）", steps: ["キャベツはざく切り、豚肉は一口大に切る", "豚肉を炒めて一度取り出す", "野菜を炒めて肉を戻す", "甜麺醤と豆板醤で味付けする"] },
+  { name: "酢豚", genre: "中華", time: "約35分", ing: "豚肉、玉ねぎ、ピーマン、にんじん、酢、ケチャップ、片栗粉", steps: ["豚肉に下味をつけて片栗粉をまぶし、揚げる", "野菜を炒める", "酢・ケチャップ・砂糖のタレを煮立てる", "材料を入れてからめる"] },
+  { name: "エビチリ", genre: "中華", time: "約25分", ing: "えび、長ねぎ、ケチャップ、豆板醤、片栗粉", steps: ["えびは背わたを取り、片栗粉をまぶす", "えびを炒めて一度取り出す", "ねぎとタレを煮立てる", "えびを戻してからめる"] },
+  { name: "中華風春雨スープ", genre: "中華", time: "約15分", ing: "春雨、卵、わかめ、鶏ガラスープの素、ごま油", steps: ["春雨は戻しておく", "スープを煮立てて春雨とわかめを入れる", "溶き卵を流し入れる", "ごま油と塩こしょうで味を整える"] }
+];
+function recipePicksFor(offset) {
+  var now = new Date();
+  var seed = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+  var x = seed + offset * 7919;
+  var rand = function () { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; };
+  var pool = RECIPES.map(function (_, i) { return i; });
+  for (var i = pool.length - 1; i > 0; i--) {
+    var j = Math.floor(rand() * (i + 1));
+    var t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+  }
+  return pool.slice(0, 3);
+}
+function recipeOffset() {
+  var now = new Date();
+  var seed = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+  var saved = loadJSON(LS.recipePick, null);
+  if (saved && saved.date === seed && typeof saved.offset === "number") return saved.offset;
+  return 0;
+}
+function renderRecipe() {
+  var picks = recipePicksFor(recipeOffset());
+  var grid = $("recipeGrid");
+  grid.innerHTML = "";
+  picks.forEach(function (idx) {
+    var r = RECIPES[idx];
+    var card = document.createElement("button");
+    card.type = "button";
+    card.className = "recipe-card";
+    card.innerHTML = "<span class='recipe-genre'>" + esc(r.genre) + "</span>" +
+      "<span class='r-name'>" + esc(r.name) + "</span>" +
+      "<span class='r-meta'>目安 " + esc(r.time) + "</span>" +
+      "<span class='r-ing'>" + esc(r.ing) + "</span>";
+    card.addEventListener("click", function () { openRecipeDetail(idx); });
+    grid.appendChild(card);
+  });
+}
+function openRecipeDetail(idx) {
+  var r = RECIPES[idx];
+  if (!r) return;
+  $("recipeDetailName").textContent = r.name;
+  $("recipeDetailMeta").textContent = r.genre + " ／ 目安 " + r.time;
+  $("recipeDetailIng").textContent = r.ing;
+  var ol = $("recipeDetailSteps");
+  ol.innerHTML = "";
+  r.steps.forEach(function (s) {
+    var li = document.createElement("li");
+    li.textContent = s;
+    ol.appendChild(li);
+  });
+  $("recipeMainCard").style.display = "none";
+  $("recipeDetailCard").style.display = "";
+}
+$("recipeBackBtn").addEventListener("click", function () {
+  $("recipeDetailCard").style.display = "none";
+  $("recipeMainCard").style.display = "";
+});
+$("recipeRerollBtn").addEventListener("click", function () {
+  var now = new Date();
+  var seed = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+  var cur = recipePicksFor(recipeOffset()).join(",");
+  var offset = recipeOffset();
+  for (var k = 0; k < 20; k++) {
+    offset++;
+    if (recipePicksFor(offset).join(",") !== cur) break;
+  }
+  saveJSON(LS.recipePick, { date: seed, offset: offset });
+  renderRecipe();
+});
+
+/* ================= ラジオ ================= */
+var RADIO_STATIONS = [
+  { name: "グルーヴ・サラダ", desc: "SomaFM：ゆったりしたチルアウト音楽", url: "https://ice1.somafm.com/groovesalad-128-mp3" },
+  { name: "ドローン・ゾーン", desc: "SomaFM：静かなアンビエント音楽", url: "https://ice1.somafm.com/dronezone-128-mp3" },
+  { name: "ラッシュ", desc: "SomaFM：やさしいボーカル入りの音楽", url: "https://ice1.somafm.com/lush-128-mp3" },
+  { name: "ソニック・ユニバース", desc: "SomaFM：ジャズ寄りの音楽", url: "https://ice1.somafm.com/sonicuniverse-128-mp3" },
+  { name: "listen.moe", desc: "J-POP・アニメソング専門のネットラジオ", url: "https://listen.moe/stream" }
+];
+var radioState = { current: -1 };
+function renderRadioList() {
+  var list = $("radioList");
+  list.innerHTML = "";
+  RADIO_STATIONS.forEach(function (st, i) {
+    var li = document.createElement("li");
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "radio-station" + (radioState.current === i ? " playing" : "");
+    btn.innerHTML = "<span class='rs-name'>" + esc(st.name) + (radioState.current === i ? "（再生中）" : "") + "</span>" +
+      "<span class='rs-desc'>" + esc(st.desc) + "</span>";
+    btn.addEventListener("click", function () {
+      if (radioState.current === i) stopRadio();
+      else playRadio(i);
+    });
+    li.appendChild(btn);
+    list.appendChild(li);
+  });
+}
+function playRadio(i) {
+  var audio = $("radioAudio");
+  var st = RADIO_STATIONS[i];
+  radioState.current = i;
+  $("radioNow").textContent = "読み込み中：" + st.name;
+  renderRadioList();
+  audio.src = st.url;
+  var p = audio.play();
+  if (p && typeof p.catch === "function") {
+    p.catch(function () {
+      if (radioState.current === i) $("radioNow").textContent = "再生できませんでした。インターネットに接続しているか確かめてね。";
+    });
+  }
+}
+function stopRadio() {
+  var audio = $("radioAudio");
+  radioState.current = -1;
+  try { audio.pause(); audio.removeAttribute("src"); audio.load(); } catch (e) { /* 止められなくても表示は戻す */ }
+  $("radioNow").textContent = "止まっています";
+  renderRadioList();
+}
+$("radioAudio").addEventListener("playing", function () {
+  if (radioState.current >= 0) $("radioNow").textContent = "再生中：" + RADIO_STATIONS[radioState.current].name;
+});
+$("radioAudio").addEventListener("waiting", function () {
+  if (radioState.current >= 0) $("radioNow").textContent = "読み込み中：" + RADIO_STATIONS[radioState.current].name;
+});
+$("radioAudio").addEventListener("error", function () {
+  if (radioState.current >= 0) $("radioNow").textContent = "再生できませんでした。インターネットに接続しているか確かめて、もう一度試してね。";
+});
+$("radioStopBtn").addEventListener("click", stopRadio);
+$("radioVol").addEventListener("input", function () {
+  var v = parseInt($("radioVol").value, 10);
+  if (isNaN(v)) v = 80;
+  settings.radioVol = v;
+  saveJSON(LS.settings, settings);
+  $("radioAudio").volume = v / 100;
+  $("radioVolVal").textContent = v + "%";
+});
+$("radioVol").value = settings.radioVol;
+$("radioAudio").volume = settings.radioVol / 100;
+$("radioVolVal").textContent = settings.radioVol + "%";
+renderRecipe();
+renderBosaiMemo();
+renderRadioList();
 
 $("evDate").value = todayKey();
 $("rmDate").value = todayKey();
