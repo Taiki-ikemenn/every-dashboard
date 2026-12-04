@@ -621,6 +621,30 @@
   .trash-sub { font-size: .9rem; font-weight: 700; color: var(--muted); margin-top: 8px; }
   .trash-nth-select { min-height: 48px; font: inherit; font-weight: 700; border: 2px solid var(--border); border-radius: 12px; padding: 6px 10px; background: var(--card); color: var(--text); }
 
+  /* ゴミカレンダー（月表示） */
+  .trash-cal-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .trash-cal-label { font-size: 1.3rem; font-weight: 800; min-width: 104px; text-align: center; }
+  .trash-cal-week, .trash-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .trash-cal-week span { text-align: center; font-weight: 800; padding: 7px 0; border-radius: 9px; background: var(--accent-soft); color: var(--accent-dark); }
+  .trash-cal-week span.sun { background: #f9e3dc; color: #b03a24; }
+  .trash-cal-week span.sat { background: #dde9f5; color: #2f5f8f; }
+  .trash-cal-grid { margin-top: 4px; }
+  .trash-cal-cell {
+    min-height: 76px; border: 2px solid var(--border); border-radius: 12px; background: var(--card);
+    color: var(--text); font: inherit; cursor: pointer; padding: 4px 2px 5px;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+  }
+  .trash-cal-cell .tc-day { font-weight: 800; font-size: .98rem; line-height: 1.25; }
+  .trash-cal-cell.sun .tc-day { color: #c0452c; }
+  .trash-cal-cell.sat .tc-day { color: #33608f; }
+  .trash-cal-cell.other { opacity: .42; background: rgba(0, 0, 0, .03); }
+  .trash-cal-cell.today { background: var(--accent-soft); border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+  .trash-cal-cell.selected { outline: 3px solid var(--secondary); outline-offset: -3px; }
+  .trash-cal-icons { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1px 2px; font-size: 1.3rem; line-height: 1.3; }
+  .trash-cal-chip { font-size: .68rem; font-weight: 800; background: var(--secondary-soft); color: var(--accent-dark); border-radius: 6px; padding: 2px 4px; line-height: 1.35; }
+  .trash-cal-more { font-size: .78rem; font-weight: 800; color: var(--muted); }
+  .trash-cal-detail { margin-top: 12px; font-size: 1.08rem; font-weight: 800; line-height: 1.6; overflow-wrap: anywhere; }
+
   /* ---------- 鏡 ---------- */
   .mirror-video {
     width: 100%; aspect-ratio: 4 / 3; max-height: 62vh; display: block;
@@ -1213,6 +1237,21 @@
       </form>
       <p class="note" style="margin-top:10px">ゴミ出しの通知はありません（表示だけです）。前の晩に、ホームの「今日のゴミ出し」と「明日のゴミ出し」で確かめてね。</p>
     </div>
+    <div class="card">
+      <h2>ゴミカレンダー</h2>
+      <div class="trash-cal-head">
+        <button class="btn ghost small" type="button" id="trashCalPrev" aria-label="前の月へ">＜</button>
+        <span class="trash-cal-label" id="trashCalLabel"></span>
+        <button class="btn ghost small" type="button" id="trashCalNext" aria-label="次の月へ">＞</button>
+        <button class="btn sub small" type="button" id="trashCalToday">今月</button>
+      </div>
+      <div class="trash-cal-week" aria-hidden="true">
+        <span class="sun">日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span class="sat">土</span>
+      </div>
+      <div class="trash-cal-grid" id="trashCalGrid"></div>
+      <p class="trash-cal-detail" id="trashCalDetail"></p>
+      <p class="empty-note" id="trashCalEmpty" style="display:none">上の「収集日の設定」で収集日を設定すると、ここにアイコンが出ます。</p>
+    </div>
   </section>
 
   <!-- ============ LINE ============ -->
@@ -1511,7 +1550,7 @@ var WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 
 /* ================= 保存 ================= */
 var LS = { settings: "ed_settings", events: "ed_events", reminders: "ed_reminders", schedule: "ed_schedule_by_date", checklistCustom: "ed_checklist_custom", checklistState: "ed_checklist_state", checklistHidden: "ed_checklist_hidden", memo: "ed_memo", trash: "ed_trash" };
-var APP_VERSION = "v.1.8.1";   /* バージョン（設定タブに表示します） */
+var APP_VERSION = "v.1.8.3";   /* バージョン（設定タブに表示します） */
 var TAB_DEFS = [
   { id: "home", label: "ホーム", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 11l9-8 9 8'/><path d='M5 10v10h14V10'/></svg>" },
   { id: "school", label: "学校", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20V8l8-5 8 5v12'/><path d='M2 20h20'/><path d='M10 20v-5h4v5'/></svg>" },
@@ -2040,6 +2079,7 @@ function tick() {
     lastTrashDayKey = key;
     renderTrashHome();
     renderTrashWeek();
+    renderTrashCalendar();
   }
 
   var type = scheduleTypeFor(key, weekday);
@@ -3101,7 +3141,26 @@ $("checkForm").addEventListener("submit", function (e) {
 
 /* ================= ゴミ出し ================= */
 var TRASH_TYPES = ["燃えるゴミ", "燃えないゴミ", "プラスチック製容器包装", "びん", "かん", "ペットボトル", "古紙", "古布", "有害ゴミ", "粗大ゴミ（申込制）"];
-var trashData = loadJSON(LS.trash, { rules: [], customTypes: [] });
+/* 初期設定：越谷市の収集日（市のゴミアプリ「さんあ〜る」のカレンダー写真より）。
+   保存データが一度も無いときだけ入れます。入れた内容はそのまま保存するので、
+   あとから自由に変えたり消したりでき、消しても勝手に戻りません。 */
+function defaultTrashData() {
+  return { rules: [
+    { name: "燃えるゴミ", weekdays: [3, 6], nthWeeks: [], nthWeekday: null },
+    { name: "かん", weekdays: [], nthWeeks: [1, 3], nthWeekday: 4 },
+    { name: "ペットボトル", weekdays: [], nthWeeks: [1, 3], nthWeekday: 1 },
+    { name: "びん", weekdays: [], nthWeeks: [2], nthWeekday: 4 },
+    { name: "古布", weekdays: [], nthWeeks: [2], nthWeekday: 4 },
+    { name: "プラスチック製容器包装", weekdays: [], nthWeeks: [2], nthWeekday: 4 },
+    { name: "有害ゴミ", weekdays: [], nthWeeks: [2], nthWeekday: 4 },
+    { name: "燃えないゴミ", weekdays: [], nthWeeks: [2], nthWeekday: 1 },
+    { name: "古紙", weekdays: [], nthWeeks: [2], nthWeekday: 1 }
+  ], customTypes: [] };
+}
+var trashHadSaved = false;
+try { trashHadSaved = !!localStorage.getItem(LS.trash); } catch (e) { trashHadSaved = false; }
+var trashData = loadJSON(LS.trash, null);
+if (!trashHadSaved) { trashData = defaultTrashData(); saveJSON(LS.trash, trashData); }
 if (!trashData || typeof trashData !== "object") trashData = { rules: [], customTypes: [] };
 if (!Array.isArray(trashData.rules)) trashData.rules = [];
 if (!Array.isArray(trashData.customTypes)) trashData.customTypes = [];
@@ -3159,8 +3218,125 @@ function renderTrashWeek() {
 function renderTrash() {
   renderTrashHome();
   renderTrashWeek();
+  renderTrashCalendar();
   renderTrashRules();
 }
+
+/* ---------- ゴミカレンダー（月表示） ---------- */
+/* アイコンの対応表（種類名に含まれる言葉 → 絵文字）。上から順に判定する */
+var TRASH_ICON_MATCHES = [
+  ["燃えない", "🚫"],
+  ["燃える", "🔥"],
+  ["段ボール", "📦"],
+  ["有害", "⚠️"],
+  ["危険", "⚠️"],
+  ["粗大", "🛋️"],
+  ["ペット", "🧴"],
+  ["古紙", "📰"],
+  ["古布", "📰"],
+  ["紙", "📰"],
+  ["プラ", "♻️"],
+  ["ビン", "🍾"],
+  ["びん", "🍾"],
+  ["缶", "🥫"],
+  ["かん", "🥫"]
+];
+function trashIconFor(name) {
+  for (var i = 0; i < TRASH_ICON_MATCHES.length; i++) {
+    if (name.indexOf(TRASH_ICON_MATCHES[i][0]) !== -1) return TRASH_ICON_MATCHES[i][1];
+  }
+  return null;  /* 対応がない種類は名前のチップで出す */
+}
+var trashCalCursor = (function () { var n = new Date(); return { y: n.getFullYear(), m: n.getMonth() }; })();
+var trashCalSelected = (function () { var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); })();
+function trashAnyRuleSet() {
+  return trashData.rules.some(function (r) {
+    if (r.weekdays && r.weekdays.length) return true;
+    if (r.nthWeeks && r.nthWeeks.length && r.nthWeekday !== null && r.nthWeekday !== undefined) return true;
+    return false;
+  });
+}
+function trashCalDetailText(d) {
+  var names = trashNamesOn(d);
+  return (d.getMonth() + 1) + "月" + d.getDate() + "日（" + WEEKDAYS[d.getDay()] + "）：" + (names.length ? names.join("、") : "収集なし");
+}
+function renderTrashCalendar() {
+  var grid = $("trashCalGrid");
+  if (!grid) return;
+  var label = $("trashCalLabel");
+  if (label) label.textContent = trashCalCursor.y + "/" + (trashCalCursor.m + 1);
+  grid.innerHTML = "";
+  var first = new Date(trashCalCursor.y, trashCalCursor.m, 1);
+  var start = new Date(trashCalCursor.y, trashCalCursor.m, 1 - first.getDay());
+  var now = new Date();
+  for (var i = 0; i < 42; i++) {
+    var d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    var names = trashNamesOn(d);
+    var cell = document.createElement("button");
+    cell.type = "button";
+    cell.className = "trash-cal-cell";
+    if (d.getMonth() !== trashCalCursor.m) cell.classList.add("other");
+    if (d.getDay() === 0) cell.classList.add("sun");
+    if (d.getDay() === 6) cell.classList.add("sat");
+    if (d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate()) cell.classList.add("today");
+    if (d.getTime() === trashCalSelected.getTime()) cell.classList.add("selected");
+    cell.setAttribute("aria-label", trashCalDetailText(d));
+    var dayEl = document.createElement("span");
+    dayEl.className = "tc-day";
+    dayEl.textContent = String(d.getDate());
+    cell.appendChild(dayEl);
+    if (names.length) {
+      var icons = document.createElement("span");
+      icons.className = "trash-cal-icons";
+      var show = names.length > 3 ? names.slice(0, 2) : names;
+      show.forEach(function (name) {
+        var s = document.createElement("span");
+        var ic = trashIconFor(name);
+        if (ic) { s.textContent = ic; }
+        else { s.className = "trash-cal-chip"; s.textContent = name.slice(0, 2); }
+        icons.appendChild(s);
+      });
+      if (names.length > show.length) {
+        var more = document.createElement("span");
+        more.className = "trash-cal-more";
+        more.textContent = "+" + (names.length - show.length);
+        icons.appendChild(more);
+      }
+      cell.appendChild(icons);
+    }
+    (function (date, el) {
+      el.addEventListener("click", function () {
+        trashCalSelected = date;
+        var cells = grid.querySelectorAll(".trash-cal-cell");
+        for (var k = 0; k < cells.length; k++) cells[k].classList.remove("selected");
+        el.classList.add("selected");
+        var det = $("trashCalDetail");
+        if (det) det.textContent = trashCalDetailText(date);
+      });
+    })(d, cell);
+    grid.appendChild(cell);
+  }
+  var det = $("trashCalDetail");
+  if (det) det.textContent = trashCalDetailText(trashCalSelected);
+  var empty = $("trashCalEmpty");
+  if (empty) empty.style.display = trashAnyRuleSet() ? "none" : "block";
+}
+$("trashCalPrev").addEventListener("click", function () {
+  trashCalCursor.m--;
+  if (trashCalCursor.m < 0) { trashCalCursor.m = 11; trashCalCursor.y--; }
+  renderTrashCalendar();
+});
+$("trashCalNext").addEventListener("click", function () {
+  trashCalCursor.m++;
+  if (trashCalCursor.m > 11) { trashCalCursor.m = 0; trashCalCursor.y++; }
+  renderTrashCalendar();
+});
+$("trashCalToday").addEventListener("click", function () {
+  var n = new Date();
+  trashCalCursor = { y: n.getFullYear(), m: n.getMonth() };
+  trashCalSelected = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  renderTrashCalendar();
+});
 function renderTrashRules() {
   var wrap = $("trashRuleList");
   if (!wrap) return;
@@ -3212,6 +3388,7 @@ function renderTrashRules() {
         saveTrash();
         renderTrashHome();
         renderTrashWeek();
+        renderTrashCalendar();
       });
       lab.appendChild(chk);
       lab.appendChild(document.createTextNode(wdLabel));
@@ -3238,6 +3415,7 @@ function renderTrashRules() {
         saveTrash();
         renderTrashHome();
         renderTrashWeek();
+        renderTrashCalendar();
       });
       lab.appendChild(chk);
       lab.appendChild(document.createTextNode("第" + n));
@@ -3263,6 +3441,7 @@ function renderTrashRules() {
       saveTrash();
       renderTrashHome();
       renderTrashWeek();
+      renderTrashCalendar();
     });
     checks2.appendChild(sel);
     box.appendChild(checks2);
