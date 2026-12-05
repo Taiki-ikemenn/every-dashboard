@@ -923,12 +923,25 @@
   .line-talk-head .line-avatar { width: 38px; height: 38px; font-size: 1.1rem; }
   .line-talk-title { font-weight: 800; font-size: 1.1rem; min-width: 0; overflow-wrap: anywhere; }
   .line-talk-count { color: var(--muted); font-weight: 700; white-space: nowrap; }
-  #lineTalkList > li { align-items: flex-start; }
-  #lineTalkList .item-main { padding-top: 2px; }
-  #lineTalkList .line-text {
-    white-space: normal; line-height: 1.55; margin-top: 2px;
-    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  /* トークの中身はチャット画面式：ページ送りをやめ、メッセージ部分だけスクロールします
+     （アプリ全体の「スクロールなし」ルールの、ここだけの例外です）。
+     古い順に並び、一番下が最新です。本文は全文表示します */
+  #lineTalkList {
+    display: block; overflow-y: auto; overflow-x: hidden;
+    -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
   }
+  #lineTalkList > li {
+    flex: none; overflow: visible; align-items: flex-start; padding: 9px 4px;
+  }
+  .line-avatar.line-avatar-sender { width: 38px; height: 38px; font-size: 1.05rem; }
+  .line-msg-main { flex: 1 1 auto; min-width: 0; padding-top: 1px; }
+  .line-msg-meta { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+  .line-msg-sender {
+    font-weight: 800; font-size: .95rem; min-width: 0;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .line-msg-time { flex: 0 0 auto; color: var(--muted); font-weight: 700; font-size: .8rem; white-space: nowrap; }
+  #lineTalkList .line-text { white-space: pre-wrap; line-height: 1.55; margin-top: 2px; display: block; overflow: visible; }
   html.hc-on .line-badge { background: #f6f8fb; color: #14181f; }
 
   /* ニュース：見出し一覧（ページ送り、スクロールなし） */
@@ -1756,11 +1769,6 @@
               <span class="line-talk-count" id="lineTalkCount"></span>
             </div>
             <ul class="line-list" id="lineTalkList"></ul>
-            <div class="line-pager" id="lineTalkPager" style="display:none">
-              <button class="btn ghost small" type="button" id="lineTalkPagePrev">‹ 前へ</button>
-              <span class="line-page-info" id="lineTalkPageInfo"></span>
-              <button class="btn ghost small" type="button" id="lineTalkPageNext">次へ ›</button>
-            </div>
           </div>
           <p class="note" id="lineListMsg" style="margin-top:6px"></p>
         </div>
@@ -2078,7 +2086,7 @@
 <div class="card">
       <h2>このアプリについて</h2>
       <p class="note">アプリ名：毎日ダッシュボード</p>
-      <p class="note" style="margin-top:6px">バージョン <span id="appVersion">v.1.10.8</span></p>
+      <p class="note" style="margin-top:6px">バージョン <span id="appVersion">v.1.10.9</span></p>
       <p class="note" style="margin-top:6px">メニューは、画面のどこでも下から上にスライドすると出ます。</p>
     </div>
 <div class="card">
@@ -2172,7 +2180,7 @@ var WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 
 /* ================= 保存 ================= */
 var LS = { settings: "ed_settings", events: "ed_events", reminders: "ed_reminders", schedule: "ed_schedule_by_date", checklistCustom: "ed_checklist_custom", checklistState: "ed_checklist_state", checklistHidden: "ed_checklist_hidden", memo: "ed_memo", trash: "ed_trash", bosaiMemo: "ed_bosai_memo", recipePick: "ed_recipe_pick", lineRead: "ed_line_read" };
-var APP_VERSION = "v.1.10.8";   /* バージョン（設定タブに表示します） */
+var APP_VERSION = "v.1.10.9";   /* バージョン（設定タブに表示します） */
 var TAB_DEFS = [
   { id: "home", label: "ホーム", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 11l9-8 9 8'/><path d='M5 10v10h14V10'/></svg>" },
   { id: "school", label: "学校", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20V8l8-5 8 5v12'/><path d='M2 20h20'/><path d='M10 20v-5h4v5'/></svg>" },
@@ -5334,7 +5342,7 @@ var FIREBASE_CONFIG = {
   messagingSenderId: "579819210756",
   appId: "1:579819210756:web:7eba19a9d4c2ac7697cd51"
 };
-var lineState = { started: false, loading: false, silentLoad: false, loadFailed: false, authChecked: false, count: null, mod: null, auth: null, db: null, user: null, unsub: null, subscribedCode: null, lastDocs: [], page: 0, pageKey: "", view: "list", talkName: null, talkPage: 0, talkKey: "" };
+var lineState = { started: false, loading: false, silentLoad: false, loadFailed: false, authChecked: false, count: null, mod: null, auth: null, db: null, user: null, unsub: null, subscribedCode: null, lastDocs: [], page: 0, pageKey: "", view: "list", talkName: null, talkJustOpened: false };
 
 /* 既読にしたメッセージのIDです。この端末の localStorage だけに保存して、
    Firestore には何も書きません。「既読」は通知・バッジを消すだけで、メッセージは消えません */
@@ -5550,9 +5558,9 @@ function lineAvatarColor(name) {
   for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
   return LINE_AVATAR_COLORS[h % LINE_AVATAR_COLORS.length];
 }
-function lineAvatarEl(name) {
+function lineAvatarEl(name, extraCls) {
   var d = document.createElement("div");
-  d.className = "line-avatar";
+  d.className = "line-avatar" + (extraCls ? " " + extraCls : "");
   d.style.background = lineAvatarColor(name);
   var s = (name || "").trim();
   d.textContent = s ? Array.from(s)[0] : "？";
@@ -5564,28 +5572,31 @@ function lineChatNameOf(data) {
   return raw || "その他";
 }
 
-/* 1件分のメッセージ行を作ります。showChat が false のときはトーク名の見出しを省きます（トークの中の表示用） */
-function lineMsgLi(doc, code, showChat) {
+/* トークの中身の1件分の行を作ります（チャット画面式）。
+   左に送信者の頭文字アイコン、その右に「送信者名＋時刻」の小さな行と本文、右端に「消す」です。
+   アイコンの色は送信者名から決まるので、同じ人はトーク一覧のアイコンとも同じ決まり方になります */
+function lineMsgLi(doc, code) {
   var data = doc.data || {};
   var li = document.createElement("li");
   if (lineIsRead(doc.id)) li.className = "line-read";
+  var sender = data.sender ? String(data.sender) : "";
+  li.appendChild(lineAvatarEl(sender || lineChatNameOf(data), "line-avatar-sender"));
   var main = document.createElement("div");
-  main.className = "item-main";
-  if (showChat) {
-    var title = document.createElement("div");
-    title.className = "item-title";
-    title.textContent = data.chat || "（トーク名なし）";
-    main.appendChild(title);
-  }
-  var sub = document.createElement("div");
-  sub.className = "item-sub";
-  var who = data.sender ? String(data.sender) : "";
-  var when = lineFmtTime(lineMsgTime(data));
-  sub.textContent = (who && when) ? who + " ・ " + when : (who || when);
+  main.className = "line-msg-main";
+  var meta = document.createElement("div");
+  meta.className = "line-msg-meta";
+  var nm = document.createElement("span");
+  nm.className = "line-msg-sender";
+  nm.textContent = sender || "（送信者なし）";
+  var tm = document.createElement("span");
+  tm.className = "line-msg-time";
+  tm.textContent = lineFmtTime(lineMsgTime(data));
+  meta.appendChild(nm);
+  meta.appendChild(tm);
+  main.appendChild(meta);
   var body = document.createElement("div");
   body.className = "line-text";
   body.textContent = data.text !== null && data.text !== undefined ? String(data.text) : "";
-  main.appendChild(sub);
   main.appendChild(body);
   li.appendChild(main);
   li.appendChild(lineDeleteBtn(doc, code));
@@ -5671,8 +5682,7 @@ function lineTalkRow(g) {
     lineMarkRead(g.docs.map(function (d) { return d.id; }));
     lineState.view = "talk";
     lineState.talkName = g.name;
-    lineState.talkPage = 0;
-    lineState.talkKey = "";
+    lineState.talkJustOpened = true;   /* 開いたら一番下（最新）までスクロールします */
     renderLineMsgs(lineState.lastDocs || [], null);
   }
   li.addEventListener("click", open);
@@ -5698,7 +5708,8 @@ function lineGroupDocs(docs) {
   return groups;
 }
 
-/* 1ページに出す件数：トーク一覧・時間順・トークの中身、どれも8件（細いヘッダーにした分、一覧を広く使う） */
+/* 1ページに出す件数：トーク一覧・時間順は8件（細いヘッダーにした分、一覧を広く使う）。
+   トークの中身はページ送りではなく、チャット画面式のスクロールで全部出します */
 var LINE_PAGE_SIZE = 8;
 
 function renderLineMsgs(docs, errMsg) {
@@ -5770,7 +5781,15 @@ function renderLineMain(docs, code) {
   }
 }
 
-/* トークの中身（選んだトークのメッセージだけ）を描きます */
+/* トークのメッセージ一覧で、一番下の近くまでスクロールしているかどうかです。
+   新着が届いて描き直すとき、下の近くを見ていた場合だけ一番下へ追随します */
+function lineTalkNearBottom(list) {
+  if (!list) return true;
+  return list.scrollHeight - list.scrollTop - list.clientHeight < 80;
+}
+
+/* トークの中身（選んだトークのメッセージだけ）を描きます。
+   チャット画面のように古い順（上）→新しい順（下）で全部並べ、メッセージ部分だけスクロールします */
 function renderLineTalk(docs, code) {
   var groups = lineGroupDocs(docs);
   var g = null;
@@ -5779,6 +5798,7 @@ function renderLineTalk(docs, code) {
     /* 開いていたトークが無くなったら（全部消したときなど）、一覧に戻ります */
     lineState.view = "list";
     lineState.talkName = null;
+    lineState.talkJustOpened = false;
     renderLineMain(docs, code);
     return;
   }
@@ -5791,21 +5811,17 @@ function renderLineTalk(docs, code) {
   $("lineTalkTitle").textContent = g.name;
   $("lineTalkCount").textContent = g.docs.length + "件";
   var list = $("lineTalkList");
+  /* 描き直す前に「下の近くを見ていたか」と「今開いたところか」を覚えます */
+  var justOpened = lineState.talkJustOpened;
+  lineState.talkJustOpened = false;
+  var wasNearBottom = justOpened || lineTalkNearBottom(list);
   list.innerHTML = "";
-  var talkKey = g.name + ":" + g.docs.length + ":" + (g.docs[0] ? g.docs[0].id : "");
-  if (lineState.talkKey !== talkKey) { lineState.talkKey = talkKey; lineState.talkPage = 0; }
-  var totalPages = Math.max(1, Math.ceil(g.docs.length / LINE_PAGE_SIZE));
-  if (lineState.talkPage > totalPages - 1) lineState.talkPage = totalPages - 1;
-  if (lineState.talkPage < 0) lineState.talkPage = 0;
-  var pageDocs = g.docs.slice(lineState.talkPage * LINE_PAGE_SIZE, lineState.talkPage * LINE_PAGE_SIZE + LINE_PAGE_SIZE);
-  pageDocs.forEach(function (doc) { list.appendChild(lineMsgLi(doc, code, false)); });
-  var pager = $("lineTalkPager");
-  if (pager) {
-    pager.style.display = g.docs.length > LINE_PAGE_SIZE ? "flex" : "none";
-    $("lineTalkPageInfo").textContent = (lineState.talkPage + 1) + " / " + totalPages + " ページ";
-    $("lineTalkPagePrev").disabled = lineState.talkPage <= 0;
-    $("lineTalkPageNext").disabled = lineState.talkPage >= totalPages - 1;
-  }
+  /* グループ内は新しい順で届くので、逆向きにして古い順（下が最新）に並べます */
+  var asc = g.docs.slice().reverse();
+  asc.forEach(function (doc) { list.appendChild(lineMsgLi(doc, code)); });
+  /* 開いたときと、下の近くを見ていたときだけ、一番下（最新）までスクロールします。
+     昔のメッセージを読んでいる途中で新着が来ても、勝手に下へは動かしません */
+  if (justOpened || wasNearBottom) list.scrollTop = list.scrollHeight;
 }
 
 function lineRefreshSubscription() {
@@ -5877,15 +5893,10 @@ $("linePagePrev").addEventListener("click", function () {
 $("linePageNext").addEventListener("click", function () {
   lineState.page++; renderLineMsgs(lineState.lastDocs, null);
 });
-$("lineTalkPagePrev").addEventListener("click", function () {
-  if (lineState.talkPage > 0) { lineState.talkPage--; renderLineMsgs(lineState.lastDocs, null); }
-});
-$("lineTalkPageNext").addEventListener("click", function () {
-  lineState.talkPage++; renderLineMsgs(lineState.lastDocs, null);
-});
 $("lineTalkBackBtn").addEventListener("click", function () {
   lineState.view = "list";
   lineState.talkName = null;
+  lineState.talkJustOpened = false;
   renderLineMsgs(lineState.lastDocs || [], null);
 });
 bindSeg($("lineViewSeg"), function (btn) {
