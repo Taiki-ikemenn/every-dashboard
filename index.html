@@ -583,6 +583,8 @@
   /* ---------- 紫外線・花粉 ---------- */
   .env-line { font-size: 1.1rem; font-weight: 800; line-height: 1.7; overflow-wrap: anywhere; }
   .env-line .env-advice { display: block; font-size: .95rem; font-weight: 700; color: var(--muted); }
+  /* 月の形（絵文字ではなく、位相から描くSVG） */
+  .env-line .moon-svg { vertical-align: middle; margin: 0 4px; }
   a.btn { text-decoration: none; }
 
   /* ---------- ホームのLINE新着 ---------- */
@@ -2076,7 +2078,7 @@
 <div class="card">
       <h2>このアプリについて</h2>
       <p class="note">アプリ名：毎日ダッシュボード</p>
-      <p class="note" style="margin-top:6px">バージョン <span id="appVersion">v.1.10.7</span></p>
+      <p class="note" style="margin-top:6px">バージョン <span id="appVersion">v.1.10.8</span></p>
       <p class="note" style="margin-top:6px">メニューは、画面のどこでも下から上にスライドすると出ます。</p>
     </div>
 <div class="card">
@@ -2170,7 +2172,7 @@ var WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 
 /* ================= 保存 ================= */
 var LS = { settings: "ed_settings", events: "ed_events", reminders: "ed_reminders", schedule: "ed_schedule_by_date", checklistCustom: "ed_checklist_custom", checklistState: "ed_checklist_state", checklistHidden: "ed_checklist_hidden", memo: "ed_memo", trash: "ed_trash", bosaiMemo: "ed_bosai_memo", recipePick: "ed_recipe_pick", lineRead: "ed_line_read" };
-var APP_VERSION = "v.1.10.7";   /* バージョン（設定タブに表示します） */
+var APP_VERSION = "v.1.10.8";   /* バージョン（設定タブに表示します） */
 var TAB_DEFS = [
   { id: "home", label: "ホーム", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 11l9-8 9 8'/><path d='M5 10v10h14V10'/></svg>" },
   { id: "school", label: "学校", icon: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20V8l8-5 8 5v12'/><path d='M2 20h20'/><path d='M10 20v-5h4v5'/></svg>" },
@@ -3630,10 +3632,28 @@ function loadWeather() {
 }
 /* 月齢と月の形（日付から近似計算するので、インターネットなしでも出ます） */
 var MOON_SYNODIC = 29.530588853;   /* 朔望月（日） */
-var MOON_PHASES = [
-  { e: "🌑", n: "新月" }, { e: "🌒", n: "三日月" }, { e: "🌓", n: "上弦の月" }, { e: "🌔", n: "満ちていく月" },
-  { e: "🌕", n: "満月" }, { e: "🌖", n: "欠けていく月" }, { e: "🌗", n: "下弦の月" }, { e: "🌘", n: "有明の月" }
-];
+var MOON_PHASES = ["新月", "三日月", "上弦の月", "満ちていく月", "満月", "欠けていく月", "下弦の月", "有明の月"];
+/* 月の形を位相から描くSVG（絵文字は使いません）。
+   輝面は「光っている側の半円」と「境界線の半楕円」で作ります。
+   半楕円の横半径は cos(位相角) で決まり、満ち欠けで膨らむ向きが反転します。 */
+function moonSvg(age) {
+  var f = age / MOON_SYNODIC;            /* 0=新月、0.5=満月 */
+  var c = Math.cos(2 * Math.PI * f);
+  var cx = 24, cy = 24, r = 20;
+  var rx = Math.max(0.01, Math.abs(c) * r);
+  var waxing = f < 0.5;                  /* 満ちる間は右側、欠ける間は左側が光る */
+  var outerSweep = waxing ? 1 : 0;
+  var termSweep = waxing ? (c > 0 ? 0 : 1) : (c > 0 ? 1 : 0);
+  var top = cx + " " + (cy - r), bot = cx + " " + (cy + r);
+  var d = "M " + top +
+    " A " + r + " " + r + " 0 0 " + outerSweep + " " + bot +
+    " A " + rx.toFixed(2) + " " + r + " 0 0 " + termSweep + " " + top + " Z";
+  return "<svg class='moon-svg' viewBox='0 0 48 48' width='50' height='50' role='img' aria-label='月の形'>" +
+    "<circle cx='24' cy='24' r='20' fill='#46536e'></circle>" +
+    "<path d='" + d + "' fill='#f7e8b0'></path>" +
+    "<circle cx='24' cy='24' r='20' fill='none' stroke='rgba(70,83,110,.55)' stroke-width='1.5'></circle>" +
+    "</svg>";
+}
 function moonAge(date) {
   /* 基準の新月：2000年1月6日 18:14 UTC */
   var known = Date.UTC(2000, 0, 6, 18, 14) / 86400000;
@@ -3646,7 +3666,7 @@ function renderMoonSun(data) {
   if (!moonEl || !sunEl) return;
   var age = moonAge(new Date());
   var phase = MOON_PHASES[Math.floor((age / MOON_SYNODIC) * 8 + 0.5) % 8];
-  moonEl.innerHTML = "月：" + phase.e + " " + esc(phase.n) + "（月齢 " + age.toFixed(1) + "）";
+  moonEl.innerHTML = "月：" + moonSvg(age) + " " + esc(phase) + "（月齢 " + age.toFixed(1) + "）";
   if (data && data.daily && data.daily.sunrise && data.daily.sunset && data.daily.sunrise[0] && data.daily.sunset[0]) {
     sunEl.textContent = "日の出 " + String(data.daily.sunrise[0]).slice(11, 16) + " ／ 日の入り " + String(data.daily.sunset[0]).slice(11, 16);
   } else {
